@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <meta name="description" content="اپلیکیشن مدیریت مالی شخصی و راهنمای رشد مالی — ثبت درآمد، هزینه، دارایی، بدهی، اهداف و ارزش خالص؛ ارزیابی هرم درآمدی و مربی مالی قاعده‌محور. داده‌ها فقط در همین مرورگر ذخیره می‌شوند." />
+  <meta name="description" content="همراه مالی؛ مدیریت درآمد، هزینه، دارایی، بدهی و اهداف مالی با حساب کاربری و ذخیره‌سازی امن." />
   <title>همراه مالی — مدیریت مالی شخصی و راهنمای رشد</title>
   <link rel="icon" href="public/icons/favicon.svg" type="image/svg+xml" />
   <!-- فونت Vazirmatn (محلی — بدون CDN) -->
@@ -22,6 +22,7 @@
 
   <!-- اسکریپت‌های کلاسیک (بدون ES Module) — ترتیب بارگذاری = ترتیب وابستگی
        (app-state → infrastructure → domain → utils → repositories → services → components → app → pages → main) -->
+  <script src="src/app/runtime-config.js"></script>
   <script src="src/app/app-state.js"></script>
 
   <script src="src/infrastructure/ids.js"></script>
@@ -48,6 +49,7 @@
   <script src="src/repositories/index.js"></script>
 
   <script src="src/services/profile-service.js"></script>
+  <script src="src/services/auth-service.js"></script>
   <script src="src/services/rate-service.js"></script>
   <script src="src/services/category-service.js"></script>
   <script src="src/services/account-service.js"></script>
@@ -83,6 +85,7 @@
   <script src="src/pages/coach.js"></script>
   <script src="src/pages/reports.js"></script>
   <script src="src/pages/settings.js"></script>
+  <script src="src/pages/auth.js"></script>
 
   <script src="src/main.js"></script>
 </body>
