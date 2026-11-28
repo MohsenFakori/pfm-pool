@@ -25,6 +25,7 @@ Backend مستقل محصول با Laravel 13، PHP 8.3+، MySQL و Laravel Sanc
 ```powershell
 cd backend
 composer install
+# اگر composer.lock برای اولین بار ساخته شد، آن را به Git اضافه و commit کن.
 Copy-Item .env.example .env
 ```
 
