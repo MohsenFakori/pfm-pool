@@ -22,6 +22,16 @@ function newId(prefix) {
   return `${prefix}_${time}${randomChars(10)}`;
 }
 
+function newUuid() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  (globalThis.crypto || { getRandomValues: (b) => { for (let i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256); } }).getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 const ID_PREFIXES = {
   profile: 'p', account: 'acc', category: 'cat', transaction: 'tx', exchangeRate: 'fx',
   asset: 'as', liability: 'li', goal: 'gl', allocation: 'ga', budget: 'bd',
@@ -30,6 +40,6 @@ const ID_PREFIXES = {
 
   HM.Infra = HM.Infra || {};
   HM.Infra.Ids = HM.Infra.Ids || {};
-  HM.Infra.Ids = { newId, ID_PREFIXES };
+  HM.Infra.Ids = { newId, newUuid, ID_PREFIXES };
   if (typeof module !== 'undefined' && module.exports) module.exports = HM.Infra.Ids;
 })(typeof window !== 'undefined' ? window : globalThis);
