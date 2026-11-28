@@ -49,7 +49,7 @@ async function mount(root) {
       listAccounts({ activeOnly: true }),
       getCurrentRate()
     ]);
-    const base = state.profile?.baseCurrency || 'IRR';
+    const base = state.profile?.baseCurrency || 'IRT';
     const active = assets.filter((a) => a.isActive);
     const archived = assets.filter((a) => !a.isActive);
     const nw = netWorthBreakdown({ accounts, assets, liabilities: [], baseCurrency: base, usdRateToman: rate?.rate ?? null });
@@ -61,7 +61,7 @@ async function mount(root) {
     root.innerHTML = `
     ${pageHeader({
       title: 'دارایی‌ها',
-      subtitle: `${active.length} فعال · ${moneyNum(nw.assetsMinor, base, { compact: true })} ${base === 'IRR' ? 'تومان' : 'دلار'}`,
+      subtitle: `${active.length} فعال · ${moneyNum(nw.assetsMinor, base, { compact: true })} ${base === 'IRT' ? 'تومان' : 'دلار'}`,
       backRoute: 'dashboard',
       actionsHtml: `<button class="btn-icon btn-icon-sm" id="as-add" aria-label="افزودن دارایی">${icon('plus', 'icon-lg')}</button>`
     })}
@@ -163,7 +163,7 @@ function liquidityLabel(l) {
 
 /* ---------- شیت دارایی: ثبت/ویرایش/عملیات ---------- */
 function openAssetSheet(existing, accounts, onDone) {
-  const base = state.profile?.baseCurrency || 'IRR';
+  const base = state.profile?.baseCurrency || 'IRT';
   const isEdit = !!existing;
   const html = `
   <div id="asset-sheet">
@@ -185,7 +185,7 @@ function openAssetSheet(existing, accounts, onDone) {
     <div class="mt-2">
       ${selectField({
         id: 'as-currency', label: 'ارز', required: true,
-        options: [{ value: 'IRR', label: 'تومان' }],
+        options: [{ value: 'IRT', label: 'تومان' }],
         value: base
       })}
     </div>
@@ -231,7 +231,7 @@ function openAssetSheet(existing, accounts, onDone) {
       <div id="as-pay-fields" class="hidden mt-2">
         ${selectField({
           id: 'as-pay-account', label: 'حساب پرداخت',
-          options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRR' ? 'تومان' : 'دلار'}` })),
+          options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRT' ? 'تومان' : 'دلار'}` })),
           empty: 'انتخاب حساب'
         })}
         ${moneyField({ id: 'as-pay-amount', label: 'مبلغ پرداختی', currency: base })}
@@ -388,14 +388,14 @@ function openAssetSheet(existing, accounts, onDone) {
 
 /* ---------- فروش: وجه دریافتی + حساب مقصد (PRD §9.8) ---------- */
 function openSellSheet(asset, accounts, onDone) {
-  const base = state.profile?.baseCurrency || 'IRR';
+  const base = state.profile?.baseCurrency || 'IRT';
   const html = `
   <div id="sell-sheet">
     <p class="text-[12px/1.6] text-fg-muted mb-3">فروش دارایی «درآمد» نیست؛ وجه دریافتی به حساب واریز می‌شود و دارایی از فهرست خارج می‌گردد.</p>
     ${moneyField({ id: 'sell-amount', label: 'وجه دریافتی', currency: asset.currency, required: true, hint: 'ارزش فعلی ثبت‌شده به‌عنوان پیشنهاد' })}
     ${selectField({
       id: 'sell-account', label: 'واریز به حساب (اختیاری)',
-      options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRR' ? 'تومان' : 'دلار'}` })),
+      options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRT' ? 'تومان' : 'دلار'}` })),
       empty: 'بدون واریز به حساب',
       hint: 'با انتخاب حساب، موجودی آن افزایش می‌یابد'
     })}
