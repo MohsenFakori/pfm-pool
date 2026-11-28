@@ -25,7 +25,7 @@
 
   function createApiClient({
     baseUrl = '/api/v1',
-    csrfUrl = '/sanctum/csrf-cookie',
+    csrfUrl = null,
     fetchImpl = global.fetch?.bind(global),
     cookieReader = () => global.document?.cookie || ''
   } = {}) {
@@ -39,7 +39,7 @@
       if (csrfReady && existing) return existing;
       if (!csrfPromise) {
         csrfPromise = (async () => {
-          const response = await fetchImpl(csrfUrl, {
+          const response = await fetchImpl(csrfEndpoint, {
             method: 'GET',
             credentials: 'include',
             headers: { Accept: 'application/json' }
