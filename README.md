@@ -108,5 +108,7 @@ Backend، ثبت‌نام/ورود، فروش و اشتراک، پنل مدیر�
 - docs/DATA-MODEL.md — مدل محلی و سروری.
 - docs/DOMAIN-RULES.md — قواعد مالی، Sync، entitlement و حریم خصوصی.
 - docs/DECISIONS.md — تصمیم‌های معماری و محصول.
+- docs/API-CONTRACT.md — قرارداد نسخه‌دار ارتباط کلاینت و Backend.
+- docs/SYNC-PROTOCOL.md — پروتکل Outbox، Push/Pull، تعارض و Tombstone.
 - docs/ROADMAP.md — ترتیب فازها و دروازه‌های انتشار.
 - docs/BACKLOG.md — کارهای اجرایی.
