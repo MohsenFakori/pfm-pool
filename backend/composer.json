@@ -33,7 +33,7 @@
       "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
       "@php artisan package:discover --ansi"
     ],
-    "test": "@php artisan test",
+    "test": "@php artisan test --display-warnings",
     "format": "@php vendor/bin/pint"
   },
   "config": {
