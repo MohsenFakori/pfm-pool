@@ -879,6 +879,32 @@
       min-height: 100dvh;
     }
   }
+  /* ---------- چیدمان اختصاصی مراحل راه‌اندازی ---------- */
+  .onboarding-page {
+    padding-bottom: 32px;
+  }
+  .onboarding-page-welcome,
+  .onboarding-page-done {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: clamp(24px, 5vh, 48px);
+    padding-bottom: clamp(24px, 5vh, 48px);
+  }
+  .onboarding-page-welcome > .animate-slide-up,
+  .onboarding-page-done > .animate-slide-up {
+    width: 100%;
+    margin-block: auto;
+  }
+  .onboarding-page-form {
+    padding-top: clamp(24px, 4vh, 40px);
+    padding-bottom: 32px;
+  }
+  .onboarding-progress {
+    margin: 24px 0 18px;
+  }
+
 }
 
 /* ---------- انیمیشن‌ها (ui-kit) ---------- */
