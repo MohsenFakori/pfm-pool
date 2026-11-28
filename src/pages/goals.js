@@ -44,7 +44,7 @@ async function mount(root) {
       listGoals({}),
       emergencyFundStatus()
     ]);
-    const base = emergency.baseCurrency || state.profile?.baseCurrency || 'IRR';
+    const base = emergency.baseCurrency || state.profile?.baseCurrency || 'IRT';
     const emergencyGoal = goals.find((g) => g.goalType === 'emergency_fund' && g.status !== 'archived');
     const rows = [];
     for (const g of goals.filter((x) => x.status !== 'archived')) {
@@ -191,7 +191,7 @@ function goalCard({ goal, progress }, base) {
 
 /* ---------- شیت هدف جدید ---------- */
 function openGoalSheet(existing, onDone) {
-  const base = state.profile?.baseCurrency || 'IRR';
+  const base = state.profile?.baseCurrency || 'IRT';
   const presets = [
     { title: 'خرید خانه', icon: 'building-2', pct: 30 },
     { title: 'خرید خودرو', icon: 'car', pct: 25 },
