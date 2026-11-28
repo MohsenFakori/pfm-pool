@@ -305,7 +305,9 @@ function view(step, draft) {
               <p class="text-[11px/1.6] text-fg-muted" style="margin:2px 0 0">${d}</p></div>
             </div>`).join('')}
         </div>
-        <button class="btn btn-cta btn-block btn-lg mt-5" data-next>${icon('arrow-left', 'icon-sm')} شروع کنیم</button>
+        <div class="flex justify-center mt-5">
+          <button class="btn btn-cta btn-lg" data-next>${icon('arrow-left', 'icon-sm')} شروع کنیم</button>
+        </div>
         <p class="text-[10px/1.5] text-fg-subtle text-center mt-2">حساب کاربری، ثبت‌نام یا ارسال داده به سرور وجود ندارد</p>
       `);
 
