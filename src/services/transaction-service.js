@@ -67,7 +67,7 @@ async function createTransaction(input) {
   }
 
   const profile = (await repos.profiles.list())[0];
-  const baseCurrency = profile?.baseCurrency || 'IRR';
+  const baseCurrency = profile?.baseCurrency || 'IRT';
   const { baseAmountMinor, exchangeRateId } = await resolveBase(amountMinor, currency, baseCurrency);
 
   const now = new Date().toISOString();
@@ -138,7 +138,7 @@ async function updateTransaction(id, patch) {
 
   // نرخ زمان ثبت برای مبالغ قدیمی بازنویسی نمی‌شود — مبلغ/ارز عوض شد → معادل جدید با نرخ جدید محاسبه
   const profile = (await repos.profiles.list())[0];
-  const baseCurrency = profile?.baseCurrency || 'IRR';
+  const baseCurrency = profile?.baseCurrency || 'IRT';
   const currencyChanged = merged.currency !== old.currency;
   const amountChanged = merged.amountMinor !== old.amountMinor;
   if (currencyChanged || amountChanged) {
