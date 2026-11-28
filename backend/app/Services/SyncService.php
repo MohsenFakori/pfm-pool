@@ -47,11 +47,18 @@ final class SyncService
 
     private const MONEY_FIELDS = [
         'amountMinor',
+        'baseAmountMinor',
         'openingBalanceMinor',
         'currentBalanceMinor',
         'currentValueMinor',
         'principalMinor',
+        'paidAmountMinor',
+        'outstandingAmountMinor',
         'remainingMinor',
+        'purchasePriceMinor',
+        'unitPriceMinor',
+        'fundedAmountMinor',
+        'carryForwardAmountMinor',
         'targetAmountMinor',
         'monthlyAmountMinor',
         'allocatedAmountMinor',
