@@ -71,7 +71,7 @@
 -   عنوان دقیق دکمه‌ها.
 -   تأیید برای عملیات حساس.
 -   طراحی Empty، Loading، Error، Success و Disabled.
--   تجربه ثابت مبتنی بر قاب موبایل در موبایل و دسکتاپ.
+-   رابط تمام‌صفحه با الگوی ثابت موبایل در همه دستگاه‌ها؛ بدون قاب یا موکاپ گوشی و بدون نسخه‌بندی جداگانه رابط برای موبایل و دسکتاپ.
 
 ### شفافیت مالی
 
@@ -871,7 +871,7 @@ coachRecommendations, pyramidAssessments, monthlySnapshots, appMetadata.
 انیمیشن؛ تعیین spacing؛ بررسی کنتراست؛ انتخاب فونت تیتر؛ تعریف اندازه
 دکمه و ورودی؛ Lucide.
 
-**کارهای فنی:** tokens.css و Tailwind theme؛ App Shell؛ قاب موبایل؛
+**کارهای فنی:** tokens.css و Tailwind theme؛ App Shell تمام‌صفحه با الگوی ثابت موبایل؛
 Header؛ Bottom Navigation؛ همبرگری؛ Button/Input/Select/Date wrapper؛
 Card/Stat Card؛ Toast؛ Dialog؛ Bottom Sheet؛ Empty/Loading/Error؛ نمودار
 ساده.
@@ -1192,7 +1192,7 @@ IndexedDB، فرمان تکراری و داده قدیمی.
 -   Local-first، بدون Backend/Sync/ورود.
 -   IndexedDB برای داده اصلی؛ LocalStorage برای تنظیمات سبک.
 -   Tailwind npm و Vanilla JS.
--   قاب موبایل ثابت در دسکتاپ.
+-   رابط تمام‌صفحه با الگوی ثابت موبایل در همه دستگاه‌ها؛
 -   فارسی RTL، شمسی پیش‌فرض، ماه مالی شمسی، ارقام فارسی.
 -   ارز پایه تومان/دلار؛ نرخ دستی دلار به تومان.
 -   تراکنش تومان/دلار؛ ارز ثالث فقط دارایی ارزش‌گذاری‌نشده تا تعیین نرخ.
@@ -1275,7 +1275,7 @@ Service. 7. تست. 8. Review محصولی/فنی. 9. مستندسازی.
 
 ## رابط
 
--   [ ] قاب موبایل، Header و Bottom Navigation.
+-   [ ] پوسته تمام‌صفحه با الگوی ثابت موبایل، Header و Bottom Navigation.
 -   [ ] همبرگری، فرم، Money Input.
 -   [ ] Dialog، Bottom Sheet، Toast.
 -   [ ] Empty/Error/Loading.
