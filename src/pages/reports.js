@@ -68,7 +68,7 @@ async function mount(root, params) {
       </div>
       <div class="flex items-center gap-1.5 mb-2">
         <span class="text-[30px/1.25] font-extrabold tabular-nums">${moneyNum(sum.netWorth.netWorthMinor, base)}</span>
-        <span class="text-[11px/1.6]" style="opacity:.75">${base === 'IRR' ? 'تومان' : 'دلار'}</span>
+        <span class="text-[11px/1.6]" style="opacity:.75">${base === 'IRT' ? 'تومان' : 'دلار'}</span>
       </div>
       <div class="flex items-center gap-2 flex-wrap text-[10px/1.5]" style="opacity:.85">
         <span class="badge" style="background:rgba(255,255,255,.18);color:#fff">${icon('coins', 'icon-xs')}دارایی ${moneyNum(sum.netWorth.assetsMinor, base, { compact: true })}</span>
