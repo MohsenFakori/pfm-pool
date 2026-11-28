@@ -25,11 +25,23 @@ final class AuthController
             'password' => ['required', 'string', 'min:12', 'confirmed'],
         ]);
 
-        $user = DB::transaction(fn () => User::query()->create([
-            'name' => trim($data['name']),
-            'email' => $data['email'],
-            'password' => $data['password'],
-        ]));
+        $user = DB::transaction(function () use ($data): User {
+            $user = User::query()->create([
+                'name' => trim($data['name']),
+                'email' => $data['email'],
+                'password' => $data['password'],
+            ]);
+
+            $user->profile()->create([
+                'display_name' => trim($data['name']),
+                'timezone' => 'Asia/Tehran',
+                'locale' => 'fa',
+                'calendar_type' => 'jalali',
+                'digit_style' => 'fa',
+            ]);
+
+            return $user;
+        });
 
         event(new Registered($user));
         Auth::guard('web')->login($user);
@@ -94,6 +106,7 @@ final class AuthController
             'email' => $user->email,
             'email_verified' => $user->hasVerifiedEmail(),
             'email_verified_at' => $user->email_verified_at?->toISOString(),
+            'profile' => $user->profile?->only(['display_name', 'timezone', 'locale', 'calendar_type', 'digit_style']),
         ];
     }
 }
