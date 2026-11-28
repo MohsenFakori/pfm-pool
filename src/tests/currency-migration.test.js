@@ -1,6 +1,6 @@
 // Tests for the v4 Toman currency-code migration.
 const { test, assertEqual } = require('./framework.js');
-const { SCHEMA_VERSION, normalizeLegacyCurrencyFields } = require('../infrastructure/migrations.js');
+const { SCHEMA_VERSION, normalizeLegacyCurrencyFields, planMigrations } = require('../infrastructure/migrations.js');
 
 test('Currency migration: upgrades legacy IRR fields without changing amounts', () => {
   const record = {
@@ -27,4 +27,5 @@ test('Currency migration: is idempotent', () => {
 
 test('Currency migration: database schema version is 4', () => {
   assertEqual(SCHEMA_VERSION, 4);
+  assertEqual(planMigrations(3, 4)[0].to, 4);
 });
