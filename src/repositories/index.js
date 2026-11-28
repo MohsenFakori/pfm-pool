@@ -22,19 +22,19 @@
 
 const repos = {
   profiles: new IndexedDbRepository(database, 'profiles'),
-  accounts: new IndexedDbRepository(database, 'accounts'),
-  categories: new IndexedDbRepository(database, 'categories'),
-  transactions: new IndexedDbRepository(database, 'transactions'),
-  exchangeRates: new IndexedDbRepository(database, 'exchangeRates'),
-  assets: new IndexedDbRepository(database, 'assets'),
-  liabilities: new IndexedDbRepository(database, 'liabilities'),
-  goals: new IndexedDbRepository(database, 'goals'),
-  goalAllocations: new IndexedDbRepository(database, 'goalAllocations'),
-  budgets: new IndexedDbRepository(database, 'budgets'),
+  accounts: new IndexedDbRepository(database, 'accounts', 'account'),
+  categories: new IndexedDbRepository(database, 'categories', 'category'),
+  transactions: new IndexedDbRepository(database, 'transactions', 'transaction'),
+  exchangeRates: new IndexedDbRepository(database, 'exchangeRates', 'exchange_rate'),
+  assets: new IndexedDbRepository(database, 'assets', 'asset'),
+  liabilities: new IndexedDbRepository(database, 'liabilities', 'liability'),
+  goals: new IndexedDbRepository(database, 'goals', 'goal'),
+  goalAllocations: new IndexedDbRepository(database, 'goalAllocations', 'goal_allocation'),
+  budgets: new IndexedDbRepository(database, 'budgets', 'budget'),
   coachRecommendations: new IndexedDbRepository(database, 'coachRecommendations'),
   pyramidAssessments: new IndexedDbRepository(database, 'pyramidAssessments'),
   monthlySnapshots: new IndexedDbRepository(database, 'monthlySnapshots'),
-  accountEffects: new IndexedDbRepository(database, 'accountEffects'),
+  accountEffects: new IndexedDbRepository(database, 'accountEffects', 'account_effect'),
   metadata: new MetadataRepository(database)
 };
 for (const [k, r] of Object.entries(repos)) { r._name = k; }
