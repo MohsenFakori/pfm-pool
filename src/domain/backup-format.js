@@ -8,6 +8,7 @@
 // قالب Backup JSON (PRD §10.13, §12 فاز ۱۱) — اعتبارسنجی خالص و قابل‌تست در Node
 const BACKUP_FORMAT = 'hamrah-mali-backup';
 const BACKUP_SUPPORTED_VERSIONS = [1];
+const BACKUP_MAX_SCHEMA_VERSION = 4;
 
 const BACKUP_STORE_KEYS = [
   'profiles', 'accounts', 'categories', 'transactions', 'exchangeRates', 'assets',
@@ -40,7 +41,7 @@ function validateBackup(data) {
   if (!BACKUP_SUPPORTED_VERSIONS.includes(data.version)) {
     return { ok: false, error: `نسخه قالب Backup (${String(data.version)}) پشتیبانی نمی‌شود.` };
   }
-  if (!Number.isInteger(data.schemaVersion) || data.schemaVersion < 1 || data.schemaVersion > 3) {
+  if (!Number.isInteger(data.schemaVersion) || data.schemaVersion < 1 || data.schemaVersion > BACKUP_MAX_SCHEMA_VERSION) {
     return { ok: false, error: `نسخه schema فایل (${String(data.schemaVersion)}) قابل بازیابی نیست.` };
   }
   if (!data.stores || typeof data.stores !== 'object' || Array.isArray(data.stores)) {
@@ -75,6 +76,6 @@ function validateBackup(data) {
 
   HM.Domain = HM.Domain || {};
   HM.Domain.BackupFormat = HM.Domain.BackupFormat || {};
-  HM.Domain.BackupFormat = { BACKUP_FORMAT, BACKUP_SUPPORTED_VERSIONS, BACKUP_STORE_KEYS, buildBackup, validateBackup };
+  HM.Domain.BackupFormat = { BACKUP_FORMAT, BACKUP_SUPPORTED_VERSIONS, BACKUP_MAX_SCHEMA_VERSION, BACKUP_STORE_KEYS, buildBackup, validateBackup };
   if (typeof module !== 'undefined' && module.exports) module.exports = HM.Domain.BackupFormat;
 })(typeof window !== 'undefined' ? window : globalThis);
