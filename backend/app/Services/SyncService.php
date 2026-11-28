@@ -68,15 +68,27 @@ final class SyncService
             throw new AuthorizationException('این شناسه دستگاه قبلاً به حساب دیگری متصل شده است.');
         }
 
-        return SyncDevice::query()->updateOrCreate(
-            ['id' => $data['device_id'], 'user_id' => $user->id],
-            [
+        if ($existing && $existing->revoked_at) {
+            throw new AuthorizationException('دسترسی این دستگاه لغو شده است؛ برای ثبت دوباره شناسه دستگاه جدید بسازید.');
+        }
+
+        if ($existing) {
+            $existing->forceFill([
                 'name' => trim($data['name']),
                 'platform' => $data['platform'] ?? null,
                 'last_seen_at' => now(),
-                'revoked_at' => null,
-            ],
-        );
+            ])->save();
+
+            return $existing->refresh();
+        }
+
+        return SyncDevice::query()->create([
+            'id' => $data['device_id'],
+            'user_id' => $user->id,
+            'name' => trim($data['name']),
+            'platform' => $data['platform'] ?? null,
+            'last_seen_at' => now(),
+        ]);
     }
 
     public function devices(User $user)
