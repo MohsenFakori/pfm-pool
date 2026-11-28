@@ -40,3 +40,63 @@
 
 - **Ready:** هدف، محدوده، موجودیت‌ها، قواعد، اثر جانبی، ارجاع UI Kit، معیار پذیرش و وابستگی مشخص.
 - **Done:** در ساختار صحیح کد؛ Domain جدا از UI؛ اعتبارسنجی و حالت‌های Loading/Empty/Error/Success؛ تست واحد/یکپارچه پاس؛ هماهنگ با RTL و تقویم/ارقام؛ داده پس از refresh بماند؛ مستندات به‌روز؛ Console بدون خطای بحرانی.
+
+---
+
+# Backlog تکمیلی پلتفرم چندکاربره (نسخه 2.0)
+
+## P0 — Backend و قراردادها
+- [ ] PLAT-001: Laravel Modular Monolith و MySQL با migration، config امن، logging و API versioning.
+- [ ] PLAT-002: قرارداد API/OpenAPI، validation، pagination و پاسخ خطای یکدست.
+- [ ] PLAT-003: threat model، سیاست نگهداری داده، backup سرور و مدیریت secrets.
+
+## P0 — هویت و tenancy
+- [ ] AUTH-001: ثبت‌نام، ورود، خروج و بازیابی امن دسترسی.
+- [ ] AUTH-002: User/Profile، نشست یا token امن و verification.
+- [ ] AUTH-003: tenant isolation در همه endpointها و تست IDOR بین دو حساب.
+- [ ] AUTH-004: نقش‌های super_admin، admin و support با اصل کمترین دسترسی.
+
+## P0 — فروش و دسترسی
+- [ ] COM-001: CRUD پلن و امکانات؛ lifetime و اشتراک مدت‌دار با دوره ماهانه اولیه.
+- [ ] COM-002: سفارش با snapshot قیمت، نام، مدت و امکانات پلن.
+- [ ] COM-003: provider abstraction و sandbox موفق/ناموفق با تفکیک test/live.
+- [ ] COM-004: entitlement فقط پس از تأیید پرداخت؛ idempotency و replay protection.
+- [ ] COM-005: تاریخچه سفارش، پرداخت و اشتراک در پنل کاربر.
+- [ ] COM-006: کوپن درصدی/ثابت، بازه، سقف مصرف، پلن مشمول و حداقل مبلغ.
+- [ ] COM-007: AccessGrant برای دسترسی هدیه/رایگان مدیر.
+- [ ] COM-008: پنل مدیر برای کاربران، پلن‌ها، سفارش‌ها، پرداخت‌ها، اشتراک‌ها، کوپن‌ها و grants.
+- [ ] COM-009: سیاست انقضا؛ محدودیت قابلیت اصلی همراه با حفظ امکان مشاهده وضعیت و داده/خروجی شخصی.
+
+## P0 — Financial API و Sync
+- [ ] SYNC-001: schema مالی سروری با user_id و UUID؛ حفظ قواعد مالی موجود.
+- [ ] SYNC-002: IndexedDB Outbox با وضعیت queued/syncing/synced/failed.
+- [ ] SYNC-003: API push با operation_id، idempotency و version.
+- [ ] SYNC-004: API pull با cursor/sequence مختص کاربر.
+- [ ] SYNC-005: تعارض base_version؛ حفظ دو نسخه و حل آگاهانه؛ ممنوعیت last-write-wins.
+- [ ] SYNC-006: tombstone و جلوگیری از احیای رکورد حذف‌شده.
+- [ ] SYNC-007: sync هنگام ورود، بازشدن برنامه، بازگشت اتصال و پس از تغییر.
+- [ ] SYNC-008: تست قطع اتصال، retry، duplicate operation و تغییر هم‌زمان دو دستگاه.
+- [ ] SYNC-009: مدیریت دستگاه‌ها، آخرین sync و revoke نشست/دستگاه.
+
+## P0 — حریم خصوصی و پشتیبانی
+- [ ] PRIV-001: رضایت پشتیبانی با scope، purpose، expiry و revoke.
+- [ ] PRIV-002: support mode فقط خواندنی و محدود به scope.
+- [ ] PRIV-003: audit log برای هر مشاهده و عملیات مدیریتی حساس.
+- [ ] PRIV-004: تست عدم دسترسی بدون رضایت، بعد از انقضا و پس از revoke.
+
+## P1 — نمایش ارز
+- [ ] FX-001: نرخ تاریخ‌دار تومان/دلار با منبع و زمان ثبت/اعتبار.
+- [ ] FX-002: نمایش معادل دلاری دارایی، درآمد و گزارش بدون تغییر مبلغ تومان.
+- [ ] FX-003: حفظ نرخ snapshot برای گزارش تاریخی و نمایش نرخ ناموجود به‌صورت نامشخص.
+
+## P0 — اتصال کلاینت و انتشار
+- [ ] APP-001: اتصال Vanilla JS کلاسیک فعلی به API؛ حفظ IIFE و HM، بدون ES Modules.
+- [ ] APP-002: auth lifecycle، انقضای نشست، entitlement guard و صفحه خرید.
+- [ ] APP-003: نمایش وضعیت اتصال و صف sync؛ عدم نمایش موفقیت سرور پیش از تأیید.
+- [ ] APP-004: QA چندمرورگری، تست authorization، regression مالی و تست کاربری.
+
+## P2 — تعویق
+- [ ] FUT-001: PWA و نصب‌پذیری.
+- [ ] FUT-002: WebSocket/real-time sync.
+- [ ] FUT-003: درگاه واقعی، تمدید خودکار، refund و grace period پس از ADR تجاری.
+- [ ] FUT-004: اتصال بانکی، AI، تحلیل پیشرفته و اپ Native.
