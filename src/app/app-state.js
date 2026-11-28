@@ -12,6 +12,8 @@ const listeners = new Set();
 const state = {
   booted: false,
   profile: null,              // UserProfile جاری
+  authUser: null,
+  authStatus: 'unknown',
   settings: {
     calendar: 'jalali',       // تقویم نمایشی
     digitStyle: 'fa'          // ارقام فارسی/لاتین
