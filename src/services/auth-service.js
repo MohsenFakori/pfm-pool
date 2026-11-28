@@ -23,6 +23,20 @@
     return api;
   }
 
+  async function applyUserProfile(user) {
+    const remote = user?.profile;
+    const profileService = HM.Services?.Profile;
+    if (!remote || !profileService) return;
+    const local = await profileService.getProfile();
+    if (!local) return;
+    const updated = await profileService.updateProfile(local.id, {
+      displayName: remote.display_name || user.name || local.displayName,
+      calendarType: remote.calendar_type || local.calendarType,
+      digitStyle: remote.digit_style || local.digitStyle
+    });
+    HM.AppState.setProfile(updated);
+  }
+
   function setUser(user, status) {
     state.authUser = user || null;
     state.authStatus = status;
@@ -34,6 +48,7 @@
       const response = await getApi().get('/auth/me');
       const user = response?.data?.user || null;
       setUser(user, user ? 'authenticated' : 'unauthenticated');
+      if (user) await applyUserProfile(user);
       return { authenticated: Boolean(user), user };
     } catch (error) {
       if (error?.status === 401) {
@@ -48,6 +63,7 @@
     const response = await getApi().post('/auth/login', { email, password, remember });
     const user = response?.data?.user || null;
     setUser(user, user ? 'authenticated' : 'unauthenticated');
+    if (user) await applyUserProfile(user);
     return user;
   }
 
@@ -76,6 +92,6 @@
   function getApiBaseUrl() { return global.HM_CONFIG?.apiBaseUrl || '/api/v1'; }
 
   HM.Services = HM.Services || {};
-  HM.Services.Auth = { isServerMode, getApi, getApiBaseUrl, restoreSession, login, register, logout, sendVerification, currentUser };
+  HM.Services.Auth = { isServerMode, getApi, getApiBaseUrl, restoreSession, login, register, logout, sendVerification, currentUser, applyUserProfile };
   if (typeof module !== 'undefined' && module.exports) module.exports = HM.Services.Auth;
 })(typeof window !== 'undefined' ? window : globalThis);
