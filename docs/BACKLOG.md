@@ -133,3 +133,12 @@
 | BE-006 | Financial schema و Sync API | باز | قرارداد source facts، idempotency و conflict resolution با تست Integration تأیید شود |
 | BE-007 | تثبیت Composer dependencies | پس از اولین نصب محلی باید `backend/composer.lock` commit شود | CI از lockfile ثابت استفاده کند و `composer install` بدون update ناخواسته انجام شود |
 
+
+
+## Frontend Server Authentication
+
+| شناسه | کار | وضعیت | معیار پذیرش |
+|---|---|---|---|
+| FE-001 | UI ورود/ثبت‌نام و session restore | پیاده‌سازی اولیه در شاخه frontend/auth-integration | مسیرهای مالی بدون نشست مسدود شوند؛ خطای شبکه از 401 تفکیک شود؛ UI با API session کار کند |
+| FE-002 | اتصال تنظیمات پروفایل به سرور | فقط دریافت اولیه در ورود؛ ذخیره دوطرفه باز است | تغییر نام/تقویم/ارقام در API ذخیره و در دستگاه دیگر دریافت شود |
+| FE-003 | فعال‌سازی پیش‌فرض server mode | تا پایان Sync عمداً غیرفعال | قبل از فعال‌سازی عمومی، Sync و جداسازی tenant تأیید شوند |
