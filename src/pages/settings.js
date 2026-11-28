@@ -54,16 +54,7 @@ async function mount(root) {
 
     <div class="card card-glass card-pad-lg">
       <p class="section-title mb-2.5">پروفایل</p>
-      ${textField({ id: 'st-name', label: 'نام نمایشی', value: profile?.displayName || '', required: true, icon: 'user' })}
-      <div class="mt-2">
-        ${selectField({
-          id: 'st-currency', label: 'ارز پایه',
-          options: [{ value: 'IRR', label: 'تومان' }, { value: 'USD', label: 'دلار' }],
-          value: profile?.baseCurrency || 'IRR',
-          hint: 'Snapshotهای تاریخی ثابت می‌مانند؛ نمایش معادل فعلی جداگانه است'
-        })}
-      </div>
-      <div class="field mt-2">
+      ${textField({ id: 'st-name', label: 'نام نمایشی', value: profile?.displayName || '', required: true, icon: 'user' })}<div class="field mt-2">
         <label class="field-label">تقویم نمایشی</label>
         <div class="seg" id="st-calendar">
           <button type="button" class="seg-btn ${profile?.calendarType !== 'gregorian' ? 'active' : ''}" data-cal="jalali">شمسی</button>
@@ -165,20 +156,10 @@ async function mount(root) {
       clearFieldErrors(holder);
       const name = holder.querySelector('#st-name').value.trim();
       if (!name) return showFieldError(holder, 'st-name', 'نام را وارد کنید.');
-      const newCurrency = holder.querySelector('#st-currency').value;
-      let proceed = true;
-      if (profile && newCurrency !== profile.baseCurrency) {
-        proceed = await confirmDialog({
-          title: 'تغییر ارز پایه',
-          message: 'مبالغ ذخیره‌شده تغییر نمی‌کنند؛ فقط معادل‌ها و جمع‌های ارزی دوباره با نرخ جاری محاسبه می‌شوند. Snapshotهای تاریخی ثابت می‌مانند. ادامه می‌دهید؟',
-          confirmText: 'تغییر بده'
-        });
-      }
-      if (!proceed) return;
       const calendar = holder.querySelector('#st-calendar .seg-btn.active')?.dataset.cal || 'jalali';
       const digits = holder.querySelector('#st-digits .seg-btn.active')?.dataset.dig || 'fa';
       const res = await runAction(() => updateProfile(profile.id, {
-        displayName: name, baseCurrency: newCurrency, calendarType: calendar, digitStyle: digits
+        displayName: name, calendarType: calendar, digitStyle: digits
       }), { successMessage: 'پروفایل ذخیره شد' });
       if (res.ok) {
         setProfile(res.result);
@@ -279,7 +260,7 @@ async function mount(root) {
     if (!ok2) return;
     const res = await runAction(() => deleteAllData(), { successMessage: 'همه داده‌ها پاک شد' });
     if (res.ok) {
-      setTimeout(() => { location.hash = '#/onboarding'; location.reload(); }, 600);
+      setTimeout(() => { location.hash = '#/dashboard'; location.reload(); }, 600);
     }
   }
 
