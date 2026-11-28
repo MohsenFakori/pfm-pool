@@ -1,5 +1,5 @@
 // Tests for the Laravel Sanctum API transport.
-const { test, assertEqual, assertThrows } = require('./framework.js');
+const { test, assertEqual } = require('./framework.js');
 const { createApiClient, ApiError } = require('../infrastructure/api-client.js');
 
 test('API client: mutating requests initialize Sanctum CSRF and send the decoded token', async () => {
@@ -58,6 +58,8 @@ test('API client: maps Laravel validation errors into ApiError', async () => {
 
 test('API client: rejects external and protocol-relative paths', async () => {
   const api = createApiClient({ fetchImpl: async () => ({ ok: true, status: 200, text: async () => '{}' }) });
-  await assertThrows(() => api.get('https://example.com'));
-  await assertThrows(() => api.get('//example.com'));
+  let rejected = 0;
+  try { await api.get('https://example.com'); } catch (error) { rejected += 1; }
+  try { await api.get('//example.com'); } catch (error) { rejected += 1; }
+  assertEqual(rejected, 2);
 });
