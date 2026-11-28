@@ -79,7 +79,7 @@ async function ensureEmergencyGoal() {
     title: 'ضربه‌گیر اقتصادی (۳ ماه هزینه)',
     goalType: 'emergency_fund',
     targetAmountMinor: target3 ?? 0, // اگر هزینه نامشخص: ۳ ماه با ثبت هزینه به‌روز می‌شود
-    currency: (await getProfile())?.baseCurrency || 'IRR',
+    currency: (await getProfile())?.baseCurrency || 'IRT',
     fundedAmountMinor: 0,
     targetDate: null,
     priority: 1,
@@ -203,7 +203,7 @@ async function totalAllocatedForGoal(goalId) {
 /** منابع قابل تخصیص: حساب‌ها + دارایی‌های نقدشونده با مقدار مشخص */
 async function allocatableSources() {
   const profile = await getProfile();
-  const base = profile?.baseCurrency || 'IRR';
+  const base = profile?.baseCurrency || 'IRT';
   const rate = await getCurrentRate();
   const { toBaseMinor } = HM.Domain.Currency;
   const accounts = (await listAccounts({ activeOnly: true })).map((a) => ({
@@ -226,7 +226,7 @@ async function allocatableSources() {
  * قاعده سخت: مجموع تخصیص فعال هر منبع ≤ مقدار فعلی منبع.
  */
 async function setAllocation({ goalId, sourceType, sourceId, amountMinor }) {
-  validateAmount(amountMinor / 1, { label: 'مبلغ تخصیص', currency: 'IRR', allowZero: true });
+  validateAmount(amountMinor / 1, { label: 'مبلغ تخصیص', currency: 'IRT', allowZero: true });
   if (!['account', 'asset'].includes(sourceType)) throw new ValidationError('نوع منبع نامعتبر است.', 'sourceType');
   const goal = await repos.goals.getById(goalId);
   if (goal.status !== 'active' && goal.status !== 'paused') {
@@ -289,7 +289,7 @@ async function emergencyFundStatus() {
   const goals = await repos.goals.list();
   const emergency = goals.find((g) => g.goalType === 'emergency_fund' && g.status !== 'archived') || null;
   const profile = await getProfile();
-  const base = profile?.baseCurrency || 'IRR';
+  const base = profile?.baseCurrency || 'IRT';
   const rate = (await getCurrentRate())?.rate ?? null;
   const accounts = await listAccounts({ activeOnly: true });
   const assets = await listAssets({ activeOnly: true });
