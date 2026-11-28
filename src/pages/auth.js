@@ -35,8 +35,44 @@
             <button type="button" id="auth-switch" class="link-btn">${isRegister ? 'ورود' : 'ثبت‌نام'}</button>
           </div>
           <p class="text-[10px/1.7] c-muted text-center mt-4 mb-0">اطلاعات ورود از طریق نشست امن سرور مدیریت می‌شود؛ گذرواژه در مرورگر ذخیره نمی‌شود.</p>
+          <div class="flex flex-col items-center gap-2 mt-4" id="local-data-tools">
+            <button type="button" id="auth-backup-local" class="link-btn">دریافت فایل پشتیبان از اطلاعات این دستگاه</button>
+            <button type="button" id="auth-clear-local" class="link-btn c-danger">پاک‌کردن اطلاعات محلی برای ورود با حساب دیگر</button>
+          </div>
         </div>
       </div>`;
+
+    if (state.authError) {
+      toast(state.authError, 'error', 6000);
+      state.authError = null;
+    }
+
+    root.querySelector('#auth-backup-local')?.addEventListener('click', async () => {
+      try {
+        const json = await HM.Services.Backup.exportBackupJson();
+        HM.Services.Backup.downloadBackupFile(json);
+        toast('فایل پشتیبان آماده شد.', 'success');
+      } catch (error) {
+        toast(error?.message || 'تهیه پشتیبان انجام نشد.', 'error');
+      }
+    });
+
+    root.querySelector('#auth-clear-local')?.addEventListener('click', async () => {
+      const accepted = await HM.Components.UI.confirmDialog({
+        title: 'پاک‌کردن اطلاعات این دستگاه',
+        message: 'تمام حساب‌ها، تراکنش‌ها، دارایی‌ها، بدهی‌ها، اهداف و اطلاعات محلی این دستگاه حذف می‌شوند. این کار برگشت‌پذیر نیست؛ اگر به داده‌ها نیاز دارید ابتدا فایل پشتیبان بگیرید.',
+        confirmText: 'پاک‌کردن اطلاعات',
+        cancelText: 'انصراف'
+      });
+      if (!accepted) return;
+      try {
+        await HM.Services.Backup.deleteAllData();
+        toast('اطلاعات محلی پاک شد. اکنون می‌توانید با حساب دیگر وارد شوید.', 'success');
+        location.reload();
+      } catch (error) {
+        toast(error?.message || 'پاک‌سازی انجام نشد.', 'error');
+      }
+    });
 
     root.querySelector('#auth-switch').addEventListener('click', () => {
       navigate(isRegister ? 'login' : 'register');
