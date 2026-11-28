@@ -85,11 +85,21 @@ class SyncApiTest extends TestCase
         $this->assertSame(1, SyncChange::query()->where('user_id', $user->id)->count());
         $this->assertSame(1, SyncRecord::query()->where('user_id', $user->id)->count());
 
-        $this->actingAs($user)->getJson('/api/v1/sync/pull')
+        $pull = $this->actingAs($user)->getJson('/api/v1/sync/pull')
             ->assertOk()
             ->assertJsonPath('data.changes.0.aggregate_id', $aggregateId)
             ->assertJsonPath('data.changes.0.aggregate_version', 1)
             ->assertJsonPath('data.changes.0.record.data.name', 'Main account');
+
+        $cursor = $pull->json('data.next_cursor');
+        $this->actingAs($user)->getJson('/api/v1/sync/pull?cursor='.urlencode($cursor))
+            ->assertOk()
+            ->assertJsonCount(0, 'data.changes');
+
+        $otherUser = $this->makeUser('cursor-other@example.com');
+        $this->actingAs($otherUser)->getJson('/api/v1/sync/pull?cursor='.urlencode($cursor))
+            ->assertUnprocessable()
+            ->assertJsonPath('error.code', 'VALIDATION_FAILED');
     }
 
     public function test_stale_write_creates_conflict_and_client_resolution_creates_a_new_version(): void
@@ -207,6 +217,35 @@ class SyncApiTest extends TestCase
                 'currency' => 'IRT',
             ])],
         ])->assertForbidden()->assertJsonPath('error.code', 'FORBIDDEN');
+    }
+
+
+    public function test_device_registration_is_idempotent_and_lists_only_the_current_users_devices(): void
+    {
+        $user = $this->makeUser();
+        $deviceId = (string) Str::uuid();
+
+        $this->actingAs($user)->postJson('/api/v1/devices/register', [
+            'device_id' => $deviceId,
+            'name' => 'My browser',
+            'platform' => 'web',
+        ])->assertCreated()->assertJsonPath('data.device.id', $deviceId);
+
+        $this->actingAs($user)->postJson('/api/v1/devices/register', [
+            'device_id' => $deviceId,
+            'name' => 'My browser renamed',
+            'platform' => 'web',
+        ])->assertCreated();
+
+        $this->actingAs($user)->getJson('/api/v1/devices')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.devices')
+            ->assertJsonPath('data.devices.0.name', 'My browser renamed');
+
+        $otherUser = $this->makeUser('devices-other@example.com');
+        $this->actingAs($otherUser)->getJson('/api/v1/devices')
+            ->assertOk()
+            ->assertJsonCount(0, 'data.devices');
     }
 
     public function test_server_rejects_client_controlled_fields_and_non_integer_money(): void
