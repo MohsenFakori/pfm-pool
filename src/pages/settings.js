@@ -76,9 +76,9 @@ async function mount(root) {
     <div class="card card-glass card-pad-lg">
       <div class="flex items-center gap-2.5 justify-between mb-2.5">
         <p class="section-title">نرخ دلار/تومان</p>
-        ${rate ? badge(`فعال: ${formatMoney(Math.round(rate.rate * 100) / 100, 'IRR', { digitStyle: state.settings.digitStyle }).num.replace(' تومان', '')} تومان`, 'brand') : badge('ثبت نشده', 'warning')}
+        ${rate ? badge(`فعال: ${formatMoney(Math.round(rate.rate * 100) / 100, 'IRT', { digitStyle: state.settings.digitStyle }).num.replace(' تومان', '')} تومان`, 'brand') : badge('ثبت نشده', 'warning')}
       </div>
-      ${moneyField({ id: 'st-rate', label: 'نرخ (۱ دلار = X تومان)', currency: 'IRR', value: rate ? formatInputNumber(Math.round(rate.rate)) : '', hint: 'اعمال فقط به ثبت‌های جدید؛ نرخ تراکنش‌های قدیمی بازنویسی نمی‌شود' })}
+      ${moneyField({ id: 'st-rate', label: 'نرخ (۱ دلار = X تومان)', currency: 'IRT', value: rate ? formatInputNumber(Math.round(rate.rate)) : '', hint: 'اعمال فقط به ثبت‌های جدید؛ نرخ تراکنش‌های قدیمی بازنویسی نمی‌شود' })}
       <button class="btn btn-primary btn-block mt-2" id="st-rate-save">${icon('check', 'icon-sm')} ثبت نرخ</button>
     </div>
 
