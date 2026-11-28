@@ -26,13 +26,13 @@ test('Currency migration: is idempotent', () => {
   assertEqual(record.amountMinor, 9900);
 });
 
-test('Currency migration: database schema version is 4', () => {
-  assertEqual(SCHEMA_VERSION, 4);
-  assertEqual(planMigrations(3, 4)[0].to, 4);
+test('IndexedDB schema: version 5 adds durable sync stores after currency migration', () => {
+  assertEqual(SCHEMA_VERSION, 5);
+  assertEqual(planMigrations(4, 5)[0].to, 5);
 });
 
-test('Backup: schema v4 can be restored and future schemas are rejected', () => {
+test('Backup: schema v5 can be restored and future schemas are rejected', () => {
   const base = { format: 'hamrah-mali-backup', version: 1, stores: { profiles: [{ displayName: 'کاربر' }] } };
-  assertEqual(validateBackup({ ...base, schemaVersion: 4 }).ok, true);
-  assertEqual(validateBackup({ ...base, schemaVersion: 5 }).ok, false);
+  assertEqual(validateBackup({ ...base, schemaVersion: 5 }).ok, true);
+  assertEqual(validateBackup({ ...base, schemaVersion: 6 }).ok, false);
 });
