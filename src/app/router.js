@@ -18,7 +18,9 @@
     pyramid: 'Pyramid',
     coach: 'Coach',
     reports: 'Reports',
-    settings: 'Settings'
+    settings: 'Settings',
+    login: 'Auth',
+    register: 'Auth'
   };
 
   function resolveMount(name) {
@@ -50,7 +52,19 @@
     if (rendering) return; // جلوگیری از رندر موازی
     rendering = true;
     try {
-      const { name, params } = parseHash();
+      let { name, params } = parseHash();
+      if (HM.Services.Auth?.isServerMode()) {
+        const isAuthRoute = name === 'login' || name === 'register';
+        if (!state.authUser && !isAuthRoute) {
+          location.hash = '#/login';
+          name = 'login';
+          params = {};
+        } else if (state.authUser && isAuthRoute) {
+          location.hash = '#/dashboard';
+          name = 'dashboard';
+          params = {};
+        }
+      }
       state.route = { name, params };
       const mount = resolveMount(name);
       const content = document.getElementById('app-content');
