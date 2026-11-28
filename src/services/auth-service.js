@@ -40,6 +40,7 @@
   function setUser(user, status) {
     state.authUser = user || null;
     state.authStatus = status;
+    state.authError = null;
     notify('auth');
   }
 
@@ -49,16 +50,18 @@
     const current = await metadata.get('serverBoundUserId');
     const userId = String(user.id);
     if (current && String(current) !== userId) {
-      throw new Error('این دستگاه به حساب دیگری متصل است. برای ورود با حساب جدید، ابتدا از داده‌های محلی پشتیبان بگیرید و آن‌ها را پاک کنید.');
+      const error = new Error('این دستگاه به حساب دیگری متصل است. برای ورود با حساب جدید، ابتدا از داده‌های محلی پشتیبان بگیرید و آن‌ها را پاک کنید.');
+      error.code = 'LOCAL_ACCOUNT_MISMATCH';
+      throw error;
     }
     if (!current) await metadata.set('serverBoundUserId', userId);
   }
 
   async function activateUser(user) {
-    await bindLocalAccount(user);
-    state.authUser = user;
-    state.authStatus = 'authenticated';
     try {
+      await bindLocalAccount(user);
+      state.authUser = user;
+      state.authStatus = 'authenticated';
       if (HM.Services.Sync?.start) await HM.Services.Sync.start();
       await applyUserProfile(user);
       notify('auth');
@@ -82,6 +85,11 @@
       if (error?.status === 401) {
         setUser(null, 'unauthenticated');
         return { authenticated: false, user: null };
+      }
+      if (error?.code === 'LOCAL_ACCOUNT_MISMATCH') {
+        state.authError = error.message;
+        setUser(null, 'unauthenticated');
+        return { authenticated: false, user: null, error: error.message };
       }
       throw error;
     }
