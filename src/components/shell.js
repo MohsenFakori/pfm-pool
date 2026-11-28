@@ -33,6 +33,8 @@ function renderShell(rootEl) {
   const initial = name.trim().charAt(0) || 'م';
   rootEl.innerHTML = `
   <div class="app-frame">
+    <div class="note warning" id="sync-warning" hidden style="margin:12px 12px 0">اطلاعات ورود شما به حساب سرور متصل است، اما داده‌های مالی هنوز فقط در همین دستگاه ذخیره می‌شوند و Sync چنددستگاهی فعال نشده است.</div>
+    <div class="note warning" id="email-verification-warning" hidden style="margin:12px 12px 0">ایمیل حساب شما هنوز تأیید نشده است. برای فعال‌شدن امکاناتی مانند خرید، ایمیل خود را تأیید کنید. <button type="button" id="resend-verification" class="link-btn">ارسال دوباره لینک</button></div>
     <main class="app-content" id="app-content" aria-live="polite"></main>
 
     <nav class="bottom-nav" aria-label="ناوبری اصلی">
@@ -60,8 +62,9 @@ function renderShell(rootEl) {
               <span class="grow">${m.label}</span>
             </button>`).join('')}
         </div>
+        <button class="drawer-item" id="drawer-logout" role="menuitem" hidden>${icon('log-out', 'icon-lg')}<span class="grow">خروج از حساب</span></button>
         <p class="text-[9px/1.5] text-fg-subtle text-center mt-4" style="margin-bottom:0">همراه مالی · نسخه ۱٫۰٫۰</p>
-        <p class="text-[9px/1.5] text-fg-subtle text-center" style="margin:4px 0 0">داده‌ها فقط در همین مرورگر ذخیره می‌شوند</p>
+        <p class="text-[9px/1.5] text-fg-subtle text-center" style="margin:4px 0 0">${state.authUser ? 'همگام‌سازی مالی هنوز فعال نشده است' : 'داده‌ها فقط در همین مرورگر ذخیره می‌شوند'}</p>
       </div>
     </div>
 
@@ -80,6 +83,27 @@ function renderShell(rootEl) {
       location.hash = `#/${btn.dataset.route}`;
     });
   });
+  root.querySelector('#resend-verification')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await HM.Services.Auth.sendVerification();
+      HM.Components.UI.toast('لینک تأیید دوباره ارسال شد.', 'success');
+    } catch (error) {
+      HM.Components.UI.toast(error?.message || 'ارسال ایمیل انجام نشد.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
+  root.querySelector('#drawer-logout')?.addEventListener('click', async () => {
+    try {
+      await HM.Services.Auth.logout();
+      toggleDrawer(false);
+      location.hash = '#/login';
+    } catch (error) {
+      HM.Components.UI.toast(error?.message || 'خروج از حساب انجام نشد.', 'error');
+    }
+  });
   updateNavActive();
 }
 
@@ -94,6 +118,19 @@ function navBtn(n) {
 function updateNavActive() {
   const current = state.route.name;
   const bottomNav = document.querySelector('.bottom-nav');
+  const authRoute = current === 'login' || current === 'register';
+  const fab = document.getElementById('fab-add');
+  const drawer = document.getElementById('drawer');
+  if (bottomNav) bottomNav.hidden = authRoute;
+  if (fab) fab.hidden = authRoute;
+  if (drawer) drawer.style.display = authRoute ? 'none' : '';
+  const logout = document.getElementById('drawer-logout');
+  if (logout) logout.hidden = !state.authUser;
+  const serverAuth = Boolean(state.authUser && HM.Services?.Auth?.isServerMode());
+  const syncWarning = document.getElementById('sync-warning');
+  if (syncWarning) syncWarning.hidden = !serverAuth;
+  const verificationWarning = document.getElementById('email-verification-warning');
+  if (verificationWarning) verificationWarning.hidden = !(serverAuth && !state.authUser.email_verified);
   document.querySelectorAll('.nav-btn[data-nav]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.nav === current);
     btn.setAttribute('aria-current', btn.dataset.nav === current ? 'page' : 'false');

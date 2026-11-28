@@ -2,6 +2,7 @@
 const { runAll } = require('./framework.js');
 require('./money.test.js');
 require('./api-client.test.js');
+require('./auth-page.test.js');
 require('./currency-migration.test.js');
 require('./jalali.test.js');
 require('./calculations.test.js');
