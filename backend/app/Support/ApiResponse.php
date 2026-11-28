@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Support;
+namespace App\Support;
 
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Support\\Str;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Str;
 
 final class ApiResponse
 {
