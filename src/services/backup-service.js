@@ -78,7 +78,9 @@ async function restoreBackup(data) {
 
   const currentMetadata = await db.transaction('appMetadata', 'readonly', (t) => t.getAll('appMetadata'));
   const boundUser = currentMetadata.find((row) => row.key === 'serverBoundUserId') || null;
-  const deviceMetadata = currentMetadata.filter((row) => String(row.key).startsWith('sync:device:'));
+  const deviceMetadata = boundUser
+    ? currentMetadata.filter((row) => row.key === `sync:device:${boundUser.value}`)
+    : [];
   const storeNames = [...BACKUP_STORE_KEYS, 'syncOutbox', 'syncStates', 'syncConflicts'];
   await db.transaction(storeNames, 'readwrite', (t) => {
     const ops = [];
