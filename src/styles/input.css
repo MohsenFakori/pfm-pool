@@ -542,6 +542,8 @@
   }
   .nav-fab:active { transform: scale(0.94); }
 
+  .bottom-nav[hidden] { display: none; }
+
   /* ---------- منوی کشویی ---------- */
   .drawer { position: absolute; inset: 0; z-index: 90; pointer-events: none; }
   .drawer.open { pointer-events: auto; }
