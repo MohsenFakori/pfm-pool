@@ -6,19 +6,19 @@ const {
   allocationSummaryForSource, budgetStatus, debtToAnnualIncomeRatio, liquidSources
 } = require('../domain/calculations.js');
 
-const acc = (id, balance, currency = 'IRR', isActive = true) => ({
+const acc = (id, balance, currency = 'IRT', isActive = true) => ({
   id, name: id, currency, isActive, currentBalanceMinor: balance, openingBalanceMinor: null
 });
 const asset = (id, value, opts = {}) => ({
-  id, name: id, assetType: 'gold', liquidity: 'high', currency: 'IRR',
+  id, name: id, assetType: 'gold', liquidity: 'high', currency: 'IRT',
   isActive: true, currentValueMinor: value, ...opts
 });
 const liab = (id, outstanding, status = 'active') => ({
   id, title: id, originalAmountMinor: outstanding, outstandingAmountMinor: outstanding,
-  currency: 'IRR', status, paidAmountMinor: 0
+  currency: 'IRT', status, paidAmountMinor: 0
 });
 const tx = (id, type, base, monthKey, cat = 'c1', opts = {}) => ({
-  id, type, amountMinor: base, baseAmountMinor: base, currency: 'IRR',
+  id, type, amountMinor: base, baseAmountMinor: base, currency: 'IRT',
   monthKey, categoryId: cat, effectiveDate: '2025-11-01', ...opts
 });
 
@@ -70,13 +70,13 @@ test('ارزش خالص: حساب با موجودی null و بدون opening →
 
 test('ارزش خالص: دارایی دلاری با نرخ → معادل؛ بدون نرخ → unvalued', () => {
   const r1 = netWorthBreakdown({
-    baseCurrency: 'IRR',
+    baseCurrency: 'IRT',
     assets: [asset('s1', 10000, { currency: 'USD' })], // ۱۰۰ دلار
     usdRateToman: 60000
   });
   assertEqual(r1.assetsMinor, 6000000);
   const r2 = netWorthBreakdown({
-    baseCurrency: 'IRR',
+    baseCurrency: 'IRT',
     assets: [asset('s1', 10000, { currency: 'USD' })],
     usdRateToman: null
   });
@@ -86,7 +86,7 @@ test('ارزش خالص: دارایی دلاری با نرخ → معادل؛ ب
 
 test('ارزش خالص: ارز ثالث → unvalued و خارج از مجموع', () => {
   const r = netWorthBreakdown({
-    baseCurrency: 'IRR',
+    baseCurrency: 'IRT',
     assets: [asset('s1', 5000, { currency: 'EUR' })]
   });
   assertEqual(r.assetsMinor, 0);
