@@ -165,6 +165,8 @@
     if (enabled === false) {
       startListeners();
       await ensureSeededIfNeeded();
+      HM.AppState.state.syncStatus = await getStatus();
+      HM.AppState.notify('sync');
       return { enabled: false, reason: 'disabled-by-user' };
     }
 
@@ -194,6 +196,8 @@
           await repos().metadata.set(enabledKey(userId), false);
           await repos().metadata.set(initializedKey(userId), true);
           await ensureSeededIfNeeded();
+          HM.AppState.state.syncStatus = await getStatus();
+          HM.AppState.notify('sync');
           startListeners();
           return { enabled: false, reason: 'initial-import-declined' };
         }
@@ -210,6 +214,8 @@
           await repos().metadata.set(enabledKey(userId), false);
           await repos().metadata.set(initializedKey(userId), true);
           await ensureSeededIfNeeded();
+          HM.AppState.state.syncStatus = await getStatus();
+          HM.AppState.notify('sync');
           startListeners();
           return { enabled: false, reason: 'local-server-data-collision' };
         }
@@ -471,8 +477,9 @@
       await pushPending(context);
       await pullChanges(context);
       await repos().metadata.set('sync:last-success:' + context.userId, nowIso());
+      HM.AppState.state.syncStatus = await getStatus();
       HM.AppState.notify('sync');
-      return getStatus();
+      return HM.AppState.state.syncStatus;
     })();
     try {
       return await syncingPromise;
@@ -562,7 +569,9 @@
     await repos().metadata.set(enabledKey(String(user.id)), false);
     if (scheduleTimer) global.clearTimeout(scheduleTimer);
     scheduleTimer = null;
-    return getStatus();
+    HM.AppState.state.syncStatus = await getStatus();
+    HM.AppState.notify('sync');
+    return HM.AppState.state.syncStatus;
   }
 
   async function stop() {
