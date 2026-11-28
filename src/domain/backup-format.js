@@ -8,7 +8,7 @@
 // قالب Backup JSON (PRD §10.13, §12 فاز ۱۱) — اعتبارسنجی خالص و قابل‌تست در Node
 const BACKUP_FORMAT = 'hamrah-mali-backup';
 const BACKUP_SUPPORTED_VERSIONS = [1];
-const BACKUP_MAX_SCHEMA_VERSION = 4;
+const BACKUP_MAX_SCHEMA_VERSION = 5;
 
 const BACKUP_STORE_KEYS = [
   'profiles', 'accounts', 'categories', 'transactions', 'exchangeRates', 'assets',
