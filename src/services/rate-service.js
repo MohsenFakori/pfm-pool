@@ -22,9 +22,16 @@ async function getCurrentRate() {
     // یکسان‌سازی: فقط جدیدترین فعال بماند
     const sorted = list.sort((a, b) => (b.effectiveAt || '').localeCompare(a.effectiveAt || ''));
     const keep = sorted[0];
-    await repos.db.transaction('exchangeRates', 'readwrite', (t) =>
-      Promise.all(sorted.slice(1).map((r) => { r.isCurrent = 0; return t.put('exchangeRates', r); }))
-    );
+    const syncContext = await HM.Services.Sync?.getSyncContext();
+    const stores = syncContext ? ['exchangeRates', 'syncOutbox', 'syncStates'] : ['exchangeRates'];
+    await repos.db.transaction(stores, 'readwrite', async (t) => {
+      for (const record of sorted.slice(1)) {
+        record.isCurrent = 0;
+        await t.put('exchangeRates', record);
+        if (syncContext) await HM.Services.Sync.queueInTransaction(t, syncContext, 'exchange_rate', record, 'upsert');
+      }
+    });
+    if (syncContext) HM.Services.Sync.schedule();
     return keep;
   }
   return list[0] || null;
@@ -45,15 +52,19 @@ async function setRate(rateValue, { note = null } = {}) {
     isCurrent: 1,
     note
   };
-  await repos.db.transaction('exchangeRates', 'readwrite', (t) => {
-    const ops = [t.put('exchangeRates', next)];
+  const syncContext = await HM.Services.Sync?.getSyncContext();
+  const stores = syncContext ? ['exchangeRates', 'syncOutbox', 'syncStates'] : ['exchangeRates'];
+  await repos.db.transaction(stores, 'readwrite', async (t) => {
+    await t.put('exchangeRates', next);
+    if (syncContext) await HM.Services.Sync.queueInTransaction(t, syncContext, 'exchange_rate', next, 'upsert');
     if (current) {
       current.isCurrent = 0;
       current.updatedAt = now;
-      ops.push(t.put('exchangeRates', current));
+      await t.put('exchangeRates', current);
+      if (syncContext) await HM.Services.Sync.queueInTransaction(t, syncContext, 'exchange_rate', current, 'upsert');
     }
-    return Promise.all(ops);
   });
+  if (syncContext) HM.Services.Sync.schedule();
   return next;
 }
 
