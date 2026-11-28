@@ -280,11 +280,11 @@ function view(step, draft) {
     </div>`;
 
   const progress = (i) => `
-    <div class="flex items-center justify-center items-center gap-1.5 mt-4 mb-1">
+    <div class="onboarding-progress flex items-center justify-center gap-1.5">
       ${STEPS.slice(1, 6).map((_, idx) => `<span style="width:${idx === i - 1 ? 22 : 8}px;height:6px;border-radius:99px;background:${idx <= i - 1 ? 'var(--brand)' : 'rgba(255,255,255,0.12)'};display:inline-block;transition:all .3s"></span>`).join('')}
     </div>`;
 
-  const page = (inner) => `<div class="page"><div class="animate-slide-up">${inner}</div></div>`;
+  const page = (inner) => `<div class="page onboarding-page onboarding-page-${STEPS[step]}"><div class="animate-slide-up">${inner}</div></div>`;
   const why = (text) => `<div class="note mt-2">${icon('lightbulb', 'icon-sm')}<span>${escapeHtml(text)}</span></div>`;
   const skipBtn = (label) => `<button class="btn btn-ghost btn-block btn-sm mt-2" data-next>${icon('skip-forward', 'icon-xs')} ${escapeHtml(label)}</button>`;
 
@@ -292,7 +292,7 @@ function view(step, draft) {
     case 'welcome':
       return page(`
         ${head('مدیریت مالی شخصی و راهنمای رشد', 'تصویر روشنی از درآمد، هزینه، دارایی، بدهی، اهداف و ارزش خالص خود داشته باشید و مسیر رشد مالی‌تان را دنبال کنید.')}
-        <div class="flex flex-col gap-10 mt-4">
+        <div class="onboarding-feature-list flex flex-col gap-3 mt-6">
           ${[
             ['wallet', 'ثبت ساده', 'هزینه‌های روزمره را با چند تعامل ثبت کنید.'],
             ['layers', 'هرم درآمدی', 'جایگاه خود را در شش مرحله رشد مالی ببینید.'],
@@ -408,7 +408,7 @@ function view(step, draft) {
     case 'done':
       return page(`
         ${head('آماده‌ای!', 'از این‌جا به بعد: ثبت سریع با دکمه +، تکمیل تدریجی اطلاعات از داشبورد، و مسیر رشد در هرم.')}
-        <div class="flex flex-col gap-10 mt-4">
+        <div class="onboarding-feature-list flex flex-col gap-3 mt-6">
           ${[
             ['zap', 'ثبت سریع', 'دکمه نارنجی پایین صفحه؛ هزینه معمولی در چند ثانیه.'],
             ['chart-pie', 'گزارش شفاف', 'منبع هر عدد مشخص است؛ برآورد و واقعی جدا نمایش داده می‌شوند.'],
