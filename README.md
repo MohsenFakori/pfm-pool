@@ -84,3 +84,29 @@ UI محاسبه مالی انجام نمی‌دهد.
 - منطق مالی (ارزش خالص، جریان نقدی، تخصیص، هرم و…) کامل در `src/domain` است و در Node تست می‌شود.
 - تغییر ارز پایه، تقویم نمایشی (شمسی/میلادی) و ارقام (فارسی/لاتین) از تنظیمات در دسترس است؛
   ماه مالی همیشه شمسی است.
+
+---
+
+## وضعیت معماری محصول — پلتفرم چندکاربره
+
+این بخش وضعیت هدف محصول را ثبت می‌کند و بر توضیحات Local-only قدیمی در همین README تقدم دارد. وجود تصمیم یا سند به معنی پیاده‌سازی‌شدن قابلیت نیست.
+
+### معماری هدف
+- Frontend: HTML، Tailwind CSS v4 از npm و Vanilla JavaScript خام؛ بدون فریم‌ورک JS و بدون ES Modules؛ IIFE و namespace سراسری HM.
+- Backend: Laravel + MySQL، معماری Modular Monolith و API نسخه‌دار.
+- Local data: IndexedDB به‌عنوان replica/cache و Outbox؛ سرور مرجع نهایی داده حساب.
+- Sync: چنددستگاهی با UUID، version، operation idempotency، cursor، tombstone و conflict detection.
+- Commerce: پلن lifetime/اشتراکی، سفارش، پرداخت آزمایشی، کوپن و AccessGrant؛ entitlement سمت سرور.
+- Privacy: پشتیبانی فقط با رضایت صریح، محدود، زمان‌دار و read-only؛ هر مشاهده audit می‌شود.
+- Currency: ورود مبالغ فقط تومان؛ معادل دلار با نرخ تاریخ‌دار برای نمایش.
+
+### وضعیت انتشار
+Backend، ثبت‌نام/ورود، فروش و اشتراک، پنل مدیر، Sync و امنیت چندکاربره باید طبق docs/ROADMAP.md پیاده‌سازی و آزمون شوند. نسخه فعلی کلاینت و منطق مالی پایه است، نه نسخه آماده عرضه عمومی.
+
+### اسناد مرجع
+- docs/PRD.md — نیازمندی‌ها و محدوده محصول.
+- docs/DATA-MODEL.md — مدل محلی و سروری.
+- docs/DOMAIN-RULES.md — قواعد مالی، Sync، entitlement و حریم خصوصی.
+- docs/DECISIONS.md — تصمیم‌های معماری و محصول.
+- docs/ROADMAP.md — ترتیب فازها و دروازه‌های انتشار.
+- docs/BACKLOG.md — کارهای اجرایی.
