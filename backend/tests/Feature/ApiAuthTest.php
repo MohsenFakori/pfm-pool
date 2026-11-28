@@ -44,11 +44,18 @@ class ApiAuthTest extends TestCase
 
         $response->assertCreated()
             ->assertJsonPath('data.user.email', 'test.user@example.com')
-            ->assertJsonPath('data.user.email_verified', false);
+            ->assertJsonPath('data.user.email_verified', false)
+            ->assertJsonPath('data.user.profile.timezone', 'Asia/Tehran')
+            ->assertJsonPath('data.user.profile.calendar_type', 'jalali');
 
         $user = User::query()->where('email', 'test.user@example.com')->firstOrFail();
 
         $this->assertAuthenticatedAs($user, 'web');
+        $this->assertDatabaseHas('profiles', [
+            'user_id' => $user->id,
+            'display_name' => 'Test User',
+            'timezone' => 'Asia/Tehran',
+        ]);
         Notification::assertSentTo($user, VerifyEmail::class);
     }
 
