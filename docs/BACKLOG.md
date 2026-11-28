@@ -100,3 +100,9 @@
 - [ ] FUT-002: WebSocket/real-time sync.
 - [ ] FUT-003: درگاه واقعی، تمدید خودکار، refund و grace period پس از ADR تجاری.
 - [ ] FUT-004: اتصال بانکی، AI، تحلیل پیشرفته و اپ Native.
+
+
+## وضعیت مستندات معماری
+
+- [x] PLAT-002 — قرارداد API و پروتکل Sync در `docs/API-CONTRACT.md` و `docs/SYNC-PROTOCOL.md` تعریف شده‌اند.
+- [ ] این اسناد هنوز پیاده‌سازی یا با تست Integration تأیید نشده‌اند؛ checkboxهای مربوط به Backend/Sync تا زمان اجرای واقعی باز می‌مانند.
