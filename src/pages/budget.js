@@ -44,7 +44,7 @@ async function mount(root, params) {
       listCategories({ type: 'expense' }),
       proposeBudget(monthKey)
     ]);
-    const base = state.profile?.baseCurrency || 'IRR';
+    const base = state.profile?.baseCurrency || 'IRT';
     const rows = status.budgets || [];
 
     root.innerHTML = `
@@ -182,7 +182,7 @@ function proposalCard(p, base) {
 
 /* ---------- شیت تعریف/ویرایش بودجه ---------- */
 function openBudgetSheet(existing, categories, proposal, onDone) {
-  const base = state.profile?.baseCurrency || 'IRR';
+  const base = state.profile?.baseCurrency || 'IRT';
   const monthKey = existing?.periodKey || currentMonthKey();
   const html = `
   <div id="bd-sheet">

@@ -53,8 +53,8 @@ function formatMoney(amountMinor, currency, opts = {}) {
     body = groupThousands(String(Math.round(abs)));
   }
   const s = `${neg ? '−' : sign && !neg ? '+' : ''}${digitsOf(body, digitStyle)}`;
-  const unit = withUnit ? (currency === 'IRR' ? ' تومان' : ' دلار') : '';
-  return { text: s + unit, num: s, unit: currency === 'IRR' ? 'تومان' : 'دلار' };
+  const unit = withUnit ? (currency === 'IRT' ? ' تومان' : ' دلار') : '';
+  return { text: s + unit, num: s, unit: currency === 'IRT' ? 'تومان' : 'دلار' };
 }
 
 /** فقط عدد فرمت‌شده (برای span جدا از واحد) */
@@ -134,7 +134,7 @@ function formatDateTime(isoDateTime, opts = {}) {
 
 /** برچسب واحد کوچک ارز برای فرم‌ها */
 function currencyUnitLabel(currency) {
-  return currency === 'IRR' ? 'تومان' : 'دلار';
+  return currency === 'IRT' ? 'تومان' : 'دلار';
 }
 
 /** فرمت مبلغ در ورودی‌های عددی (بدون جداکننده) */

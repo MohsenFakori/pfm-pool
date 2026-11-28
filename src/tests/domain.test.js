@@ -68,7 +68,7 @@ test('مربی: برنامه بازبینی هفتگی/ماهانه', () => {
 test('Backup: ساختار معتبر پاس و خلاصه می‌دهد', () => {
   const b = buildBackup({
     schemaVersion: 2, profile: { displayName: 'علی' }, appVersion: '1.0.0',
-    stores: { profiles: [{ id: 'p1', displayName: 'علی', baseCurrency: 'IRR' }], accounts: [{}] }
+    stores: { profiles: [{ id: 'p1', displayName: 'علی', baseCurrency: 'IRT' }], accounts: [{}] }
   });
   const v = validateBackup(b);
   assert(v.ok, v.error);
@@ -93,8 +93,8 @@ test('Backup: schema نامعتبر رد', () => {
 
 /* ---------- اعتبارسنجی ---------- */
 test('اعتبارسنجی مبلغ: رشته فارسی با جداکننده', () => {
-  assertEqual(validateAmount('۱۲٬۳۴۵', { currency: 'IRR' }), 12345);
-  assertEqual(validateAmount('12,345', { currency: 'IRR' }), 12345);
+  assertEqual(validateAmount('۱۲٬۳۴۵', { currency: 'IRT' }), 12345);
+  assertEqual(validateAmount('12,345', { currency: 'IRT' }), 12345);
 });
 
 test('اعتبارسنجی مبلغ: صفر/منفی/خالی رد', () => {
@@ -137,9 +137,9 @@ test('فرمتر: ارقام فارسی/لاتین رفت‌وبرگشت', () =>
 });
 
 test('فرمتر مبلغ تومان با جداکننده هزارگان', () => {
-  assertEqual(formatMoney(84500000, 'IRR').text, '۸۴٬۵۰۰٬۰۰۰ تومان');
-  assertEqual(formatMoney(-2500000, 'IRR').num, '−۲٬۵۰۰٬۰۰۰');
-  assertEqual(formatMoney(8500000, 'IRR', { sign: true }).num, '+۸٬۵۰۰٬۰۰۰');
+  assertEqual(formatMoney(84500000, 'IRT').text, '۸۴٬۵۰۰٬۰۰۰ تومان');
+  assertEqual(formatMoney(-2500000, 'IRT').num, '−۲٬۵۰۰٬۰۰۰');
+  assertEqual(formatMoney(8500000, 'IRT', { sign: true }).num, '+۸٬۵۰۰٬۰۰۰');
 });
 
 test('فرمتر مبلغ دلار با سنت', () => {
@@ -148,13 +148,13 @@ test('فرمتر مبلغ دلار با سنت', () => {
 });
 
 test('فرمتر: compact میلیون/میلیارد', () => {
-  assertEqual(formatMoney(84500000, 'IRR', { compact: true }).num, '۸۴٫۵م');
-  assertEqual(formatMoney(1500000000, 'IRR', { compact: true }).num, '۱٫۵ میلیارد');
+  assertEqual(formatMoney(84500000, 'IRT', { compact: true }).num, '۸۴٫۵م');
+  assertEqual(formatMoney(1500000000, 'IRT', { compact: true }).num, '۱٫۵ میلیارد');
 });
 
 test('فرمتر: null → «ثبت نشده» نه صفر (PRD §10.3)', () => {
-  assertEqual(formatMoney(null, 'IRR'), 'ثبت نشده');
-  assertEqual(formatMoney(null, 'IRR', { compact: true }), 'ثبت نشده');
+  assertEqual(formatMoney(null, 'IRT'), 'ثبت نشده');
+  assertEqual(formatMoney(null, 'IRT', { compact: true }), 'ثبت نشده');
 });
 
 test('فرمتر درصد و ماه', () => {

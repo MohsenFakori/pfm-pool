@@ -14,7 +14,7 @@
 const CALCULATION_VERSION = 1;
 
 /* ---------- ارزش خالص (قاعده ۹.۱) ---------- */
-function netWorthBreakdown({ accounts = [], assets = [], liabilities = [], baseCurrency = 'IRR', usdRateToman = null }) {
+function netWorthBreakdown({ accounts = [], assets = [], liabilities = [], baseCurrency = 'IRT', usdRateToman = null }) {
   let assetsMinor = 0;
   let liabilitiesMinor = 0;
   const unvalued = [];
@@ -134,7 +134,7 @@ function categoryBreakdown(transactions, { monthKey = null, type = 'expense', ca
 const HIGH_LIQUIDITY_TYPES = new Set(['cash', 'gold', 'currency', 'investment']);
 
 /** دارایی/حساب‌های نقدشونده: حساب‌ها + دارایی با نقدشوندگی بالا (بدون ملک/خودرو) */
-function liquidSources({ accounts = [], assets = [], baseCurrency = 'IRR', usdRateToman = null }) {
+function liquidSources({ accounts = [], assets = [], baseCurrency = 'IRT', usdRateToman = null }) {
   const sources = [];
   for (const acc of accounts) {
     if (!acc.isActive || acc.archivedAt) continue;
@@ -154,7 +154,7 @@ function liquidSources({ accounts = [], assets = [], baseCurrency = 'IRR', usdRa
  * نقدشوندهٔ در دسترس برای ضربه‌گیر:
  * کل نقدشونده − تخصیص‌های فعال به اهداف «غیر از ضربه‌گیر» (تخصیص به خود ضربه‌گیر جزء ذخیره است)
  */
-function emergencyFundAvailability({ accounts, assets, allocations = [], emergencyGoalId = null, baseCurrency = 'IRR', usdRateToman = null }) {
+function emergencyFundAvailability({ accounts, assets, allocations = [], emergencyGoalId = null, baseCurrency = 'IRT', usdRateToman = null }) {
   const sources = liquidSources({ accounts, assets, baseCurrency, usdRateToman });
   const byKey = new Map(sources.map((s) => [`${s.sourceType}:${s.sourceId}`, s]));
   let total = 0, valuedCount = 0, unvaluedCount = 0;

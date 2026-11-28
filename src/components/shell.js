@@ -50,7 +50,7 @@ function renderShell(rootEl) {
           <div class="avatar">${escapeHtml(initial)}</div>
           <div class="flex flex-col grow" style="min-width:0">
             <span class="text-[14px/1.7] font-bold" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(name)}</span>
-            <span class="text-[11px/1.6] text-fg-muted">${state.profile?.baseCurrency === 'USD' ? 'ارز پایه: دلار' : 'ارز پایه: تومان'}</span>
+            <span class="text-[11px/1.6] text-fg-muted">واحد ثبت مبالغ: تومان</span>
           </div>
         </div>
         <div class="flex flex-col gap-2" id="drawer-items">
@@ -59,12 +59,6 @@ function renderShell(rootEl) {
               ${icon(m.ic, 'icon-lg')}
               <span class="grow">${m.label}</span>
             </button>`).join('')}
-        </div>
-        <div class="flex flex-col gap-2 mt-4">
-          <button class="drawer-item" data-route="onboarding" role="menuitem">
-            ${icon('clipboard-list', 'icon-lg')}
-            <span class="grow">تکمیل اطلاعات اولیه</span>
-          </button>
         </div>
         <p class="text-[9px/1.5] text-fg-subtle text-center mt-4" style="margin-bottom:0">همراه مالی · نسخه ۱٫۰٫۰</p>
         <p class="text-[9px/1.5] text-fg-subtle text-center" style="margin:4px 0 0">داده‌ها فقط در همین مرورگر ذخیره می‌شوند</p>
@@ -100,7 +94,6 @@ function navBtn(n) {
 function updateNavActive() {
   const current = state.route.name;
   const bottomNav = document.querySelector('.bottom-nav');
-  if (bottomNav) bottomNav.hidden = current === 'onboarding';
   document.querySelectorAll('.nav-btn[data-nav]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.nav === current);
     btn.setAttribute('aria-current', btn.dataset.nav === current ? 'page' : 'false');

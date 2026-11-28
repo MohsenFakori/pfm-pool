@@ -46,7 +46,7 @@ const SNAPSHOT_MIN_VERSION = CALCULATION_VERSION;
 /** محاسبه Snapshot یک ماه (ماه جاری: بازپرخ; ماه گذشته: بازسازی) */
 async function computeSnapshotFor(monthKey, { isFinal = false } = {}) {
   const profile = await getProfile();
-  const base = profile?.baseCurrency || 'IRR';
+  const base = profile?.baseCurrency || 'IRT';
   const rate = await getCurrentRate();
 
   const accounts = await listAccounts({ activeOnly: true });
@@ -79,7 +79,7 @@ async function computeSnapshotFor(monthKey, { isFinal = false } = {}) {
     expenseCount: totals.expenseCount,
     goalStates,
     pyramidStage: pyramidStage ?? null,
-    exchangeRates: rate ? { USD_IRR: rate.rate, effectiveAt: rate.effectiveAt } : {},
+    exchangeRates: rate ? { USD_IRT: rate.rate, effectiveAt: rate.effectiveAt } : {},
     unvaluedCount: nw.unvalued.length,
     calculationVersion: CALCULATION_VERSION,
     isFinal

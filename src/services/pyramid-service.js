@@ -52,7 +52,7 @@ const INVESTMENT_INCOME_CATEGORY = 'سود سرمایه‌گذاری';
 /** جمع‌آوری ورودی موتور هرم از کل داده */
 async function gatherPyramidInputs() {
   const profile = await getProfile();
-  const base = profile?.baseCurrency || 'IRR';
+  const base = profile?.baseCurrency || 'IRT';
   const rate = (await getCurrentRate())?.rate ?? null;
   const estimate = await getInitialAssessment();
 

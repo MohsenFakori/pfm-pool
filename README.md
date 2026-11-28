@@ -50,13 +50,13 @@ personal-finance-app/
 ├── server.js             # سرور استاتیک بدون وابستگی (CJS)
 ├── package.json          # build:css / watch:css / start / test
 ├── public/               # فونت‌های vendored + styles/app.css (خروجی build Tailwind)
-├── docs/                 # PRD، قواعد دامنه، مدل داده، ADRها، نقشه راه، backlog
+├── docs/                 # PRD، قواعد دامنه، مدل داده، موتور مالی، ADRها، نقشه راه، backlog
 └── src/
     ├── main.js           # نقطه ورود (آخرین اسکریپت)
     ├── app/              # bootstrap، router، app-state (pub/sub)
     ├── styles/           # input.css (منبع Tailwind: @theme/@layer/@utility) + fonts.css
     ├── components/       # shell، ui (Toast/Sheet/Dialog/فرم‌ها)، charts، icons
-    ├── pages/            # صفحات محصول (onboarding تا settings)
+    ├── pages/            # صفحات ماژول‌های محصول (شروع مستقیم از داشبورد)
     ├── domain/           # Money، تقویم شمسی، ارز، محاسبات، قواعد هرم و مربی
     ├── services/         # Application Services (هماهنگی Domain + Repository)
     ├── repositories/     # قراردادها + آداپتور IndexedDB

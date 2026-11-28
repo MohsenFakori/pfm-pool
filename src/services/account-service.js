@@ -110,6 +110,7 @@ async function listAccounts({ activeOnly = false } = {}) {
 async function createAccount({ name, currency, openingBalanceMinor = null, note = null }) {
   const clean = validateRequiredName(name, { label: 'نام حساب', field: 'name' });
   const cur = validateCurrency(currency);
+  if (cur !== 'IRT') throw new ValidationError('در نسخه فعلی حساب جدید فقط با تومان ثبت می‌شود.', 'currency');
   if (openingBalanceMinor != null) validateAmount(openingBalanceMinor / (cur === 'USD' ? 100 : 1), { label: 'موجودی اولیه', currency: cur, allowZero: true });
   const now = new Date().toISOString();
   const account = {

@@ -35,7 +35,7 @@ async function ensureSeeded() {
     );
   }
   const sv = await repos.metadata.get('schemaVersion');
-  if (sv == null) await repos.metadata.set('schemaVersion', SCHEMA_VERSION);
+  if (sv !== SCHEMA_VERSION) await repos.metadata.set('schemaVersion', SCHEMA_VERSION);
 }
 
 async function getProfile() {
@@ -43,7 +43,14 @@ async function getProfile() {
   return list[0] || null;
 }
 
-async function createProfile({ displayName, baseCurrency = 'IRR', calendarType = 'jalali', digitStyle = 'fa', onboardingStatus = 'profile-done' }) {
+/** Create a minimal profile so the app can start without a setup wizard. */
+async function ensureProfile() {
+  const existing = await getProfile();
+  if (existing) return existing;
+  return createProfile({ displayName: 'کاربر', baseCurrency: 'IRT' });
+}
+
+async function createProfile({ displayName, baseCurrency = 'IRT', calendarType = 'jalali', digitStyle = 'fa' }) {
   const name = validateRequiredName(displayName, { label: 'نام نمایشی', field: 'displayName' });
   const currency = validateCurrency(baseCurrency);
   const now = new Date().toISOString();
@@ -55,7 +62,6 @@ async function createProfile({ displayName, baseCurrency = 'IRR', calendarType =
     baseCurrency: currency,
     calendarType,
     digitStyle,
-    onboardingStatus,
     createdAt: now,
     updatedAt: now
   };
@@ -69,13 +75,12 @@ async function updateProfile(id, patch) {
     if (patch.baseCurrency != null) rec.baseCurrency = validateCurrency(patch.baseCurrency);
     if (patch.calendarType != null) rec.calendarType = patch.calendarType === 'gregorian' ? 'gregorian' : 'jalali';
     if (patch.digitStyle != null) rec.digitStyle = patch.digitStyle === 'en' ? 'en' : 'fa';
-    if (patch.onboardingStatus != null) rec.onboardingStatus = patch.onboardingStatus;
     rec.updatedAt = new Date().toISOString();
     return rec;
   });
 }
 
-/* ---------- ارزیابی اولیه onboarding (ADR-005: برآورد، نه تراکنش) ---------- */
+/* ---------- برآوردهای اختیاری درآمد و هزینه؛ مستقل از راه‌اندازی اولیه ---------- */
 async function getInitialAssessment() {
   return repos.metadata.get('initialAssessment', {
     avgMonthlyIncomeMinor: null,
@@ -83,13 +88,13 @@ async function getInitialAssessment() {
     debtChecked: false,
     hasNoDebt: false,
     capturedAt: null,
-    source: 'onboarding'
+    source: 'user_estimate'
   });
 }
 
 async function saveInitialAssessment(patch) {
   const current = await getInitialAssessment();
-  const next = { ...current, ...patch, capturedAt: new Date().toISOString(), source: 'onboarding' };
+  const next = { ...current, ...patch, capturedAt: new Date().toISOString(), source: 'user_estimate' };
   await repos.metadata.set('initialAssessment', next);
   return next;
 }
@@ -107,6 +112,6 @@ function appVersion() { return APP_VERSION; }
 
   HM.Services = HM.Services || {};
   HM.Services.Profile = HM.Services.Profile || {};
-  HM.Services.Profile = { ensureSeeded, getProfile, createProfile, updateProfile, getInitialAssessment, saveInitialAssessment, getSettingsMeta, setLastBackupAt, appVersion };
+  HM.Services.Profile = { ensureSeeded, getProfile, ensureProfile, createProfile, updateProfile, getInitialAssessment, saveInitialAssessment, getSettingsMeta, setLastBackupAt, appVersion };
   if (typeof module !== 'undefined' && module.exports) module.exports = HM.Services.Profile;
 })(typeof window !== 'undefined' ? window : globalThis);

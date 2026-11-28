@@ -38,7 +38,7 @@ async function setRate(rateValue, { note = null } = {}) {
   const next = {
     id: newId('fx'),
     baseCurrency: 'USD',
-    quoteCurrency: 'IRR',
+    quoteCurrency: 'IRT',
     rate,
     effectiveAt: now,
     createdAt: now,

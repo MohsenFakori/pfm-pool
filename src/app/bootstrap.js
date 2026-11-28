@@ -18,7 +18,7 @@
   const { renderShell } = HM.Components.Shell;
   const { toast } = HM.Components.UI;
   const { database } = HM.Infra.Database;
-  const { ensureSeeded, getProfile } = HM.Services.Profile;
+  const { ensureSeeded, ensureProfile } = HM.Services.Profile;
   const { refreshSnapshots } = HM.Services.Snapshot;
 
 // Bootstrap (فاز ۱/۳/۵) — باز کردن DB، seed، پروفایل، پوسته، مسیریابی
@@ -34,7 +34,7 @@ async function bootstrap() {
   try {
     await database.open();
     await ensureSeeded();
-    const profile = await getProfile();
+    const profile = await ensureProfile();
     setProfile(profile);
   } catch (err) {
     console.error('[bootstrap]', err);
@@ -54,10 +54,9 @@ async function bootstrap() {
   renderShell(document.getElementById('app-root'));
   initRouter();
 
-  // بازرسم پس از تغییر داده/تنظیمات (invalidation کش PRD §11.4)
-  // استثنا: onboarding ویزارد حالت‌دار است و خودش مرحله‌ها را مدیریت می‌کند
+  // Re-render current route after data or settings changes.
   subscribe(() => {
-    if (state.booted && state.route.name !== 'onboarding') renderRoute();
+    if (state.booted) renderRoute();
   });
 
   state.booted = true;

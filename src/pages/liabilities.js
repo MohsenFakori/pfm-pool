@@ -43,7 +43,7 @@ async function mount(root) {
 
   async function refresh() {
     const [liabilities, accounts] = await Promise.all([listLiabilities({}), listAccounts({ activeOnly: true })]);
-    const base = state.profile?.baseCurrency || 'IRR';
+    const base = state.profile?.baseCurrency || 'IRT';
     const active = liabilities.filter((l) => l.status === 'active');
     const outstandingSum = active.reduce((s, l) => s + (l.currency === base ? l.outstandingAmountMinor : 0), 0);
 
@@ -123,7 +123,7 @@ function liabilityCard(l, base) {
 
 /* ---------- شیت ثبت بدهی ---------- */
 function openLiabilitySheet(existing, accounts, onDone) {
-  const base = state.profile?.baseCurrency || 'IRR';
+  const base = state.profile?.baseCurrency || 'IRT';
   const html = `
   <div id="li-sheet">
     ${textField({ id: 'li-title', label: 'عنوان بدهی', placeholder: 'مثلاً: وام مسکن بانک ملی', required: true, icon: 'credit-card', value: existing?.title || '' })}
@@ -132,7 +132,7 @@ function openLiabilitySheet(existing, accounts, onDone) {
     <div class="mt-2">
       ${selectField({
         id: 'li-received-account', label: 'دریافت به حساب (اختیاری)',
-        options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRR' ? 'تومان' : 'دلار'}` })),
+        options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRT' ? 'تومان' : 'دلار'}` })),
         empty: 'بدون حساب — فقط ثبت تعهد',
         hint: 'اگر مبلغ وام به حساب شما واریز شده، موجودی آن حساب افزایش می‌یابد (درآمد محسوب نمی‌شود)'
       })}
@@ -187,7 +187,7 @@ function openLiabilityActions(li, accounts, onDone) {
     <div class="mt-2">
       ${selectField({
         id: 'pay-account', label: 'حساب پرداخت‌کننده (اختیاری)',
-        options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRR' ? 'تومان' : 'دلار'}` })),
+        options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRT' ? 'تومان' : 'دلار'}` })),
         empty: 'بدون حساب — فقط کاهش مانده'
       })}
     </div>

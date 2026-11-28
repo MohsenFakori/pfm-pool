@@ -83,7 +83,7 @@ async function mount(root) {
       </div>
       <div class="flex items-center gap-1.5 mb-1">
         <span class="text-[30px/1.25] font-extrabold tabular-nums">${data.netWorth.netWorthMinor != null ? moneyNum(data.netWorth.netWorthMinor, data.base) : 'ثبت نشده'}</span>
-        <span class="text-[11px/1.6]" style="opacity:.75">${data.base === 'IRR' ? 'تومان' : 'دلار'}</span>
+        <span class="text-[11px/1.6]" style="opacity:.75">${data.base === 'IRT' ? 'تومان' : 'دلار'}</span>
       </div>
       <div class="flex items-center gap-2 flex-wrap text-[10px/1.5]" style="opacity:.85">
         <span class="badge" style="background:rgba(255,255,255,.18);color:#fff">${icon('coins', 'icon-xs')}دارایی ${moneyNum(data.netWorth.assetsMinor, data.base, { compact: true })}</span>

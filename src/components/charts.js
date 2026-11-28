@@ -20,7 +20,7 @@
 const CHART_COLORS = ['#0080ff', '#ff7f00', '#36b37e', '#6554c0', '#ffab00', '#e5484d', '#22ccee', '#a3b3c9'];
 
 /* ---------- دونات (ui-kit: Donut chart) ---------- */
-function donutChart({ items, centerLabel = 'کل', centerValue = null, currency = 'IRR', size = 150 }) {
+function donutChart({ items, centerLabel = 'کل', centerValue = null, currency = 'IRT', size = 150 }) {
   const clean = items.filter((i) => (i.value ?? 0) > 0);
   const total = clean.reduce((s, i) => s + i.value, 0);
   if (total <= 0) return '';

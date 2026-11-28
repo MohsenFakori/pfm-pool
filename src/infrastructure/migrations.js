@@ -9,7 +9,7 @@
 // قاعده: schema فقط از این مسیر تغییر می‌کند؛ هر نسخه حفظ داده است.
 
 const DB_NAME = 'hamrah-mali';
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 /** تعریف storeها و ایندکس‌ها — DATA-MODEL.md §2
  * ایندکس یکتا: { keyPath, unique: true } */
@@ -91,7 +91,7 @@ function ensureStore(db, name, def) {
   }
 }
 
-/** هر مهاجرت: (upgradeDb, tx) — فقط store/index می‌سازد؛ داده موجود دست نمی‌زند */
+/** هر مهاجرت: (upgradeDb, tx) — تغییرات ساختار/داده نسخه‌دار و حفظ‌کننده داده */
 const MIGRATIONS = {
   1(db) {
     for (const [name, def] of Object.entries(STORE_DEFS)) ensureStore(db, name, def);
@@ -123,8 +123,44 @@ const MIGRATIONS = {
     const effects = tx.objectStore('accountEffects');
     if (effects.indexNames.contains('refId')) effects.deleteIndex('refId');
     effects.createIndex('refId', 'refId', { unique: true });
+  },
+  /** v4: canonicalize Toman currency code from legacy IRR to IRT without changing amounts. */
+  4(db, tx) {
+    for (const name of Array.from(db.objectStoreNames)) {
+      const store = tx.objectStore(name);
+      const request = store.openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        const record = cursor.value;
+        if (normalizeLegacyCurrencyFields(record)) cursor.update(record);
+        cursor.continue();
+      };
+    }
   }
+
 };
+
+function normalizeLegacyCurrencyFields(value) {
+  if (!value || typeof value !== 'object') return false;
+  let changed = false;
+  if (Array.isArray(value)) {
+    for (const item of value) changed = normalizeLegacyCurrencyFields(item) || changed;
+    return changed;
+  }
+  for (const key of Object.keys(value)) {
+    if (['currency', 'baseCurrency', 'quoteCurrency'].includes(key) && value[key] === 'IRR') {
+      value[key] = 'IRT';
+      changed = true;
+    } else if (key === 'USD_IRR') {
+      value.USD_IRT = value[key];
+      delete value[key];
+      changed = true;
+    }
+    changed = normalizeLegacyCurrencyFields(value[key]) || changed;
+  }
+  return changed;
+}
 
 function planMigrations(fromVersion, toVersion) {
   const plan = [];
@@ -137,6 +173,6 @@ function planMigrations(fromVersion, toVersion) {
 
   HM.Infra = HM.Infra || {};
   HM.Infra.Migrations = HM.Infra.Migrations || {};
-  HM.Infra.Migrations = { DB_NAME, SCHEMA_VERSION, STORE_DEFS, MIGRATIONS, planMigrations };
+  HM.Infra.Migrations = { DB_NAME, SCHEMA_VERSION, STORE_DEFS, MIGRATIONS, planMigrations, normalizeLegacyCurrencyFields };
   if (typeof module !== 'undefined' && module.exports) module.exports = HM.Infra.Migrations;
 })(typeof window !== 'undefined' ? window : globalThis);

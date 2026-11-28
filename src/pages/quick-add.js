@@ -37,9 +37,9 @@
 
 
 function openQuickAdd({ presetType = 'expense' } = {}) {
-  const base = state.profile?.baseCurrency || 'IRR';
+  const base = state.profile?.baseCurrency || 'IRT';
   const digitEn = state.settings.digitStyle === 'en';
-  const quickAmounts = base === 'IRR'
+  const quickAmounts = base === 'IRT'
     ? [{ minor: 100000, label: '+۱۰۰ه' }, { minor: 500000, label: '+۵۰۰ه' }, { minor: 1000000, label: '+۱م' }]
     : [{ minor: 1000, label: '+$۱۰' }, { minor: 5000, label: '+$۵۰' }, { minor: 10000, label: '+$۱۰۰' }];
 
@@ -54,7 +54,7 @@ function openQuickAdd({ presetType = 'expense' } = {}) {
       <p class="text-[11px/1.6] text-fg-muted" style="margin:0 0 4px">مبلغ را وارد کنید</p>
       <div class="flex items-center justify-center items-center gap-1.5">
         <span class="text-[30px/1.25] font-extrabold tabular-nums" id="qa-amount-display" style="color:var(--fg)">۰</span>
-        <span class="text-[12px/1.6] text-fg-muted">${base === 'IRR' ? 'تومان' : 'دلار'}</span>
+        <span class="text-[12px/1.6] text-fg-muted">${base === 'IRT' ? 'تومان' : 'دلار'}</span>
       </div>
     </div>
 
@@ -112,7 +112,7 @@ function openQuickAdd({ presetType = 'expense' } = {}) {
     const sourceField = root.querySelector('#qa-source-field');
 
     accountSelect.innerHTML = `<option value="">بدون حساب (بدون تغییر موجودی)</option>` +
-      accounts.map((a) => `<option value="${a.id}">${escape(a.name)} · ${a.currency === 'IRR' ? 'تومان' : 'دلار'}</option>`).join('');
+      accounts.map((a) => `<option value="${a.id}">${escape(a.name)} · ${a.currency === 'IRT' ? 'تومان' : 'دلار'}</option>`).join('');
 
     function renderCats() {
       const list = cats.filter((c) => c.isActive && c.type === currentType);

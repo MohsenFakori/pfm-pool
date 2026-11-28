@@ -36,6 +36,7 @@ async function listLiabilities({ status = null } = {}) {
  */
 async function createLiability({ title, originalAmountMinor, currency, note = null, receivedAccountId = null }) {
   const cleanTitle = validateRequiredName(title, { label: 'عنوان بدهی', field: 'title', max: 80 });
+  if (currency !== 'IRT') throw new ValidationError('بدهی جدید فقط با تومان ثبت می‌شود.', 'currency');
   validateAmount(originalAmountMinor / (currency === 'USD' ? 100 : 1), { label: 'مبلغ بدهی', currency });
   const now = new Date().toISOString();
   const liability = {

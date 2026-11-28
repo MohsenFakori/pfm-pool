@@ -12,7 +12,7 @@
   }
   const { repos, db } = HM.Repos;
   const { buildBackup, validateBackup, BACKUP_STORE_KEYS } = HM.Domain.BackupFormat;
-  const { SCHEMA_VERSION } = HM.Infra.Migrations;
+  const { SCHEMA_VERSION, normalizeLegacyCurrencyFields } = HM.Infra.Migrations;
   const { appVersion, setLastBackupAt } = HM.Services.Profile;
 
 // سرویس Backup/Restore (فاز ۱۱) — JSON نسخه‌دار، اعتبارسنجی، Restore اتمیک
@@ -82,6 +82,7 @@ async function restoreBackup(data) {
       ops.push(t.clear(key));
       const rows = data.stores[key] || [];
       for (const row of rows) {
+        normalizeLegacyCurrencyFields(row);
         ops.push(t.put(key, row));
       }
     }

@@ -139,7 +139,7 @@ async function mount(root, params) {
   }
 }
 
-function base() { return state.profile?.baseCurrency || 'IRR'; }
+function base() { return state.profile?.baseCurrency || 'IRT'; }
 
 /* ---------- فهرست گروه‌بندی‌شده بر اساس روز ---------- */
 function renderGroupedList(rows, catById) {
@@ -279,7 +279,7 @@ function openDetailedAdd(presetType, categories, accounts, onDone) {
       ${selectField({
         id: 'da-account', label: 'حساب (اختیاری)',
         empty: 'بدون حساب — موجودی تغییر نمی‌کند',
-        options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRR' ? 'تومان' : 'دلار'}` })),
+        options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRT' ? 'تومان' : 'دلار'}` })),
         hint: 'با انتخاب حساب، موجودی آن به‌صورت صریح تغییر می‌کند'
       })}
     </div>
@@ -426,7 +426,7 @@ function openEditSheet(tx, categories, accounts, onDone) {
       ${selectField({
         id: 'ed-account', label: 'حساب',
         empty: 'بدون حساب — موجودی تغییر نمی‌کند',
-        options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRR' ? 'تومان' : 'دلار'}` })),
+        options: accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency === 'IRT' ? 'تومان' : 'دلار'}` })),
         value: tx.accountId || ''
       })}
     </div>

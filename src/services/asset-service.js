@@ -39,7 +39,7 @@ const ASSET_TYPES = [
   { value: 'other', label: 'سایر', icon: 'tag', liquidity: 'low' }
 ];
 
-const BASE_CURRENCIES = ['IRR', 'USD'];
+const BASE_CURRENCIES = ['IRT'];
 
 async function listAssets({ activeOnly = false, type = null } = {}) {
   const all = await repos.assets.list();
@@ -59,11 +59,11 @@ async function createAsset(input) {
   const cleanName = validateRequiredName(name, { label: 'نام دارایی', field: 'name', max: 80 });
   if (!ASSET_TYPES.some((t) => t.value === assetType)) throw new ValidationError('نوع دارایی نامعتبر است.', 'assetType');
   if (!BASE_CURRENCIES.includes(currency)) {
-    throw new ValidationError('ارز دارایی در MVP فقط تومان یا دلار است؛ ارز ثالث پشتیبانی نمی‌شود.', 'currency');
+    throw new ValidationError('در نسخه فعلی ارزش دارایی جدید فقط به تومان ثبت می‌شود.', 'currency');
   }
   let value = currentValueMinor;
   if (valuationMode === 'quantity_unit') {
-    validateAmount(quantity, { label: 'مقدار', allowZero: false, currency: 'IRR' });
+    validateAmount(quantity, { label: 'مقدار', allowZero: false, currency: 'IRT' });
     validateAmount(unitPriceMinor / (currency === 'USD' ? 100 : 1), { label: 'قیمت واحد', currency, allowZero: true });
     value = Math.round(quantity * unitPriceMinor);
   } else {

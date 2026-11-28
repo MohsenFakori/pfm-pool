@@ -8,7 +8,6 @@
 
   // مسیر → نام صفحه در HM.Pages (resolve در زمان mount)
   const ROUTES = {
-    onboarding: 'Onboarding',
     dashboard: 'Dashboard',
     transactions: 'Transactions',
     accounts: 'Accounts',
@@ -21,8 +20,6 @@
     reports: 'Reports',
     settings: 'Settings'
   };
-
-  const NO_PROFILE_ROUTES = new Set(['onboarding']);
 
   function resolveMount(name) {
     const page = HM.Pages[ROUTES[name]];
@@ -55,10 +52,6 @@
     try {
       const { name, params } = parseHash();
       state.route = { name, params };
-      if (!state.profile && !NO_PROFILE_ROUTES.has(name)) {
-        location.hash = '#/onboarding';
-        return;
-      }
       const mount = resolveMount(name);
       const content = document.getElementById('app-content');
       if (!content) return;
@@ -99,6 +92,6 @@
   }
 
   HM.App = HM.App || {};
-  HM.App.Router = { navigate, renderRoute, initRouter, refresh, routeLink, parseHash, NO_PROFILE_ROUTES, ROUTES };
+  HM.App.Router = { navigate, renderRoute, initRouter, refresh, routeLink, parseHash, ROUTES };
   if (typeof module !== 'undefined' && module.exports) module.exports = HM.App.Router;
 })(typeof window !== 'undefined' ? window : globalThis);
