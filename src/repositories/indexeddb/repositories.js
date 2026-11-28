@@ -38,11 +38,13 @@ class IndexedDbRepository {
     const context = await this._syncContext();
     if (!context) return this.db.transaction(this.store, 'readwrite', (t) => t.put(this.store, record)).then(() => record);
     const stores = [this.store, 'syncOutbox', 'syncStates'];
-    return this.db.transaction(stores, 'readwrite', async (t) => {
+    const result = await this.db.transaction(stores, 'readwrite', async (t) => {
       await t.put(this.store, record);
       await this._queue(t, context, record, 'upsert');
       return record;
     });
+    HM.Services.Sync.schedule();
+    return result;
   }
 
   async getById(id) {
@@ -63,11 +65,13 @@ class IndexedDbRepository {
   async put(record) {
     const context = await this._syncContext();
     if (!context) return this.db.transaction(this.store, 'readwrite', (t) => t.put(this.store, record)).then(() => record);
-    return this.db.transaction([this.store, 'syncOutbox', 'syncStates'], 'readwrite', async (t) => {
+    const result = await this.db.transaction([this.store, 'syncOutbox', 'syncStates'], 'readwrite', async (t) => {
       await t.put(this.store, record);
       await this._queue(t, context, record, 'upsert');
       return record;
     });
+    HM.Services.Sync.schedule();
+    return result;
   }
 
   /** خواندن→تغییر→نوشتن در یک تراکنش اتمیک */
@@ -83,7 +87,7 @@ class IndexedDbRepository {
       );
     }
 
-    return this.db.transaction([this.store, 'syncOutbox', 'syncStates'], 'readwrite', async (t) => {
+    const result = await this.db.transaction([this.store, 'syncOutbox', 'syncStates'], 'readwrite', async (t) => {
       const rec = await t.get(this.store, id);
       if (!rec) throw new NotFoundError(this._name || this.store, id);
       const next = mutator(rec) ?? rec;
@@ -91,19 +95,23 @@ class IndexedDbRepository {
       await this._queue(t, context, next, 'upsert');
       return next;
     });
+    HM.Services.Sync.schedule();
+    return result;
   }
 
   async remove(id) {
     const context = await this._syncContext();
     if (!context) return this.db.transaction(this.store, 'readwrite', (t) => t.del(this.store, id));
 
-    return this.db.transaction([this.store, 'syncOutbox', 'syncStates'], 'readwrite', async (t) => {
+    const result = await this.db.transaction([this.store, 'syncOutbox', 'syncStates'], 'readwrite', async (t) => {
       const rec = await t.get(this.store, id);
       if (!rec) return false;
       await this._queue(t, context, rec, 'delete');
       await t.del(this.store, id);
       return true;
     });
+    HM.Services.Sync.schedule();
+    return result;
   }
 
   async findByIndex(indexName, key) {
