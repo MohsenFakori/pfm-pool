@@ -41,10 +41,6 @@ function renderShell(rootEl) {
         ${icon('plus', 'icon-lg')}
       </button>
       ${NAV_ITEMS.slice(2).map((n) => navBtn(n)).join('')}
-      <button class="nav-btn" id="nav-menu" aria-label="باز کردن منو">
-        ${icon('menu', 'icon-lg')}
-        <span class="nav-label">منو</span>
-      </button>
     </nav>
 
     <div class="drawer" id="drawer" aria-hidden="true">
@@ -79,7 +75,9 @@ function renderShell(rootEl) {
   </div>`;
 
   rootEl.querySelector('#fab-add').addEventListener('click', () => HM.Pages.QuickAdd.openQuickAdd());
-  rootEl.querySelector('#nav-menu').addEventListener('click', () => toggleDrawer(true));
+  rootEl.addEventListener('click', (event) => {
+    if (event.target.closest('[data-open-drawer]')) toggleDrawer(true);
+  });
   const drawer = rootEl.querySelector('#drawer');
   drawer.querySelector('.drawer-backdrop').addEventListener('click', () => toggleDrawer(false));
   drawer.querySelectorAll('[data-route]').forEach((btn) => {
@@ -101,6 +99,8 @@ function navBtn(n) {
 
 function updateNavActive() {
   const current = state.route.name;
+  const bottomNav = document.querySelector('.bottom-nav');
+  if (bottomNav) bottomNav.hidden = current === 'onboarding';
   document.querySelectorAll('.nav-btn[data-nav]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.nav === current);
     btn.setAttribute('aria-current', btn.dataset.nav === current ? 'page' : 'false');
@@ -128,7 +128,10 @@ function pageHeader({ title, subtitle = null, backRoute = null, actionsHtml = ''
       <span class="page-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(title)}</span>
       ${subtitle ? `<span class="text-[11px/1.6] text-fg-muted">${subtitle}</span>` : ''}
     </div>
-    ${actionsHtml || '<span style="width:34px"></span>'}
+    <div class="flex items-center gap-2">
+      ${actionsHtml}
+      <button class="btn-icon btn-icon-sm" data-open-drawer aria-label="باز کردن منوی اصلی" title="منوی اصلی">${icon('menu', 'icon-lg')}</button>
+    </div>
   </div>`;
 }
 
