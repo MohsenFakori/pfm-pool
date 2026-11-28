@@ -87,8 +87,8 @@
         return { authenticated: false, user: null };
       }
       if (error?.code === 'LOCAL_ACCOUNT_MISMATCH') {
-        state.authError = error.message;
         setUser(null, 'unauthenticated');
+        state.authError = error.message;
         return { authenticated: false, user: null, error: error.message };
       }
       throw error;
