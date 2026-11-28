@@ -9,7 +9,7 @@
 // قاعده: schema فقط از این مسیر تغییر می‌کند؛ هر نسخه حفظ داده است.
 
 const DB_NAME = 'hamrah-mali';
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 /** تعریف storeها و ایندکس‌ها — DATA-MODEL.md §2
  * ایندکس یکتا: { keyPath, unique: true } */
@@ -71,6 +71,28 @@ const STORE_DEFS = {
 };
 
 /** v2: store اثرهای حسابی (ADR-007) */
+const V5_STORE_DEFS = {
+  syncOutbox: {
+    keyPath: 'id',
+    indexes: {
+      'by-user': 'userId',
+      'by-user-status-created': ['userId', 'status', 'createdAt'],
+      'by-user-aggregate': ['userId', 'aggregateType', 'aggregateId']
+    }
+  },
+  syncStates: {
+    keyPath: 'id',
+    indexes: {
+      'by-user': 'userId',
+      'by-user-aggregate': ['userId', 'aggregateType', 'aggregateId']
+    }
+  },
+  syncConflicts: {
+    keyPath: 'id',
+    indexes: { 'by-user': 'userId', 'by-user-status': ['userId', 'status'] }
+  }
+};
+
 const V2_STORE_DEFS = {
   accountEffects: {
     keyPath: 'id',
@@ -138,6 +160,10 @@ const MIGRATIONS = {
       };
     }
   }
+  /** v5: durable per-user Sync Outbox, server versions and conflict snapshots. */
+  5(db) {
+    for (const [name, def] of Object.entries(V5_STORE_DEFS)) ensureStore(db, name, def);
+  }
 
 };
 
@@ -173,6 +199,6 @@ function planMigrations(fromVersion, toVersion) {
 
   HM.Infra = HM.Infra || {};
   HM.Infra.Migrations = HM.Infra.Migrations || {};
-  HM.Infra.Migrations = { DB_NAME, SCHEMA_VERSION, STORE_DEFS, MIGRATIONS, planMigrations, normalizeLegacyCurrencyFields };
+  HM.Infra.Migrations = { DB_NAME, SCHEMA_VERSION, STORE_DEFS, V5_STORE_DEFS, MIGRATIONS, planMigrations, normalizeLegacyCurrencyFields };
   if (typeof module !== 'undefined' && module.exports) module.exports = HM.Infra.Migrations;
 })(typeof window !== 'undefined' ? window : globalThis);
