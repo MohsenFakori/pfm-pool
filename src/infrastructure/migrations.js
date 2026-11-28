@@ -91,7 +91,7 @@ function ensureStore(db, name, def) {
   }
 }
 
-/** هر مهاجرت: (upgradeDb, tx) — فقط store/index می‌سازد؛ داده موجود دست نمی‌زند */
+/** هر مهاجرت: (upgradeDb, tx) — تغییرات ساختار/داده نسخه‌دار و حفظ‌کننده داده */
 const MIGRATIONS = {
   1(db) {
     for (const [name, def] of Object.entries(STORE_DEFS)) ensureStore(db, name, def);
@@ -126,27 +126,6 @@ const MIGRATIONS = {
   },
   /** v4: canonicalize Toman currency code from legacy IRR to IRT without changing amounts. */
   4(db, tx) {
-    function normalizeLegacyCurrencyFields(value) {
-      if (!value || typeof value !== 'object') return false;
-      let changed = false;
-      if (Array.isArray(value)) {
-        for (const item of value) changed = normalizeLegacyCurrencyFields(item) || changed;
-        return changed;
-      }
-      for (const key of Object.keys(value)) {
-        if (['currency', 'baseCurrency', 'quoteCurrency'].includes(key) && value[key] === 'IRR') {
-          value[key] = 'IRT';
-          changed = true;
-        } else if (key === 'USD_IRR') {
-          value.USD_IRT = value[key];
-          delete value[key];
-          changed = true;
-        }
-        changed = normalizeLegacyCurrencyFields(value[key]) || changed;
-      }
-      return changed;
-    }
-
     for (const name of Array.from(db.objectStoreNames)) {
       const store = tx.objectStore(name);
       const request = store.openCursor();
