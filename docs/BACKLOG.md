@@ -142,3 +142,17 @@
 | FE-001 | UI ورود/ثبت‌نام و session restore | پیاده‌سازی اولیه در شاخه frontend/auth-integration | مسیرهای مالی بدون نشست مسدود شوند؛ خطای شبکه از 401 تفکیک شود؛ UI با API session کار کند |
 | FE-002 | اتصال تنظیمات پروفایل به سرور | فقط دریافت اولیه در ورود؛ ذخیره دوطرفه باز است | تغییر نام/تقویم/ارقام در API ذخیره و در دستگاه دیگر دریافت شود |
 | FE-003 | فعال‌سازی پیش‌فرض server mode | تا پایان Sync عمداً غیرفعال | قبل از فعال‌سازی عمومی، Sync و جداسازی tenant تأیید شوند |
+
+
+## Sync Engine — Backend و Client
+
+| شناسه | کار | وضعیت | معیار پذیرش |
+|---|---|---|---|
+| SYNC-001 | ثبت و لغو دستگاه | پیاده‌سازی اولیه Backend | device ID یکتا، scope مالک و عدم فعال‌سازی مجدد دستگاه revoked تست شود |
+| SYNC-002 | Push/Pull و sequence | پیاده‌سازی اولیه Backend | idempotency، cursor رمزنگاری‌شده و tenant isolation تست شود |
+| SYNC-003 | Conflict و tombstone | پیاده‌سازی اولیه Backend | stale write conflict و عدم resurrection تست شود |
+| SYNC-004 | Outbox پایدار IndexedDB | باز | تغییر رکورد و enqueue operation در یک تراکنش محلی اتمیک باشند |
+| SYNC-005 | اعمال Pull اتمیک و cursor | باز | crash بین write و cursor باعث از دست‌رفتن change نشود |
+| SYNC-006 | UI وضعیت Sync و حل تعارض | باز | queued/synced/conflicted و انتخاب نسخه‌ها شفاف نمایش داده شود |
+| SYNC-007 | allowlist و domain validation هر aggregate | باز | فیلدهای مشتق‌شده/حساس و side effectهای مالی فقط با commandهای مجاز سرور پذیرفته شوند |
+| SYNC-008 | full resync و account isolation در خروج | باز | داده و Outbox کاربر A به کاربر B نشت نکند |
