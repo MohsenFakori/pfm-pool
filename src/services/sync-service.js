@@ -109,9 +109,13 @@
     return entries.reduce((sum, count) => sum + count, 0);
   }
 
-  async function clearLocalFinancialData() {
+  async function clearLocalFinancialData(userId) {
     const storeNames = Array.from(new Set(Object.values(STORE_BY_TYPE).concat(['syncOutbox', 'syncStates', 'syncConflicts'])));
     await db().transaction(storeNames, 'readwrite', (tx) => Promise.all(storeNames.map((name) => tx.clear(name))));
+    if (userId) {
+      await repos().metadata.remove(cursorKey(userId));
+      await repos().metadata.remove('sync:last-success:' + userId);
+    }
   }
 
   async function initialImport(context) {
@@ -200,7 +204,7 @@
           cancelText: 'فعلاً همگام‌سازی نکن'
         });
         if (accepted) {
-          await clearLocalFinancialData();
+          await clearLocalFinancialData(userId);
         } else {
           await repos().metadata.set(enabledKey(userId), false);
           await repos().metadata.set(initializedKey(userId), true);
@@ -519,10 +523,12 @@
 
       const allOps = await tx.byIndex('syncOutbox', 'by-user-aggregate', [userId, conflict.aggregateType, conflict.aggregateId]);
       for (const operation of allOps) {
-        if (operation.id === conflict.operationId || operation.status === 'blocked' || operation.status === 'conflicted') {
+        if (operation.id === conflict.operationId || (resolution === 'server' && ['blocked', 'conflicted'].includes(operation.status))) {
           await tx.del('syncOutbox', operation.id);
-        } else if (operation.status === 'queued') {
+        } else if (resolution === 'client' && ['blocked', 'queued'].includes(operation.status)) {
+          operation.status = 'queued';
           operation.baseVersion = Number(serverRecord && serverRecord.version || result.server_version || conflict.serverVersion);
+          operation.updatedAt = nowIso();
           await tx.put('syncOutbox', operation);
         }
       }
