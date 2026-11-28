@@ -185,7 +185,7 @@ function openAssetSheet(existing, accounts, onDone) {
     <div class="mt-2">
       ${selectField({
         id: 'as-currency', label: 'ارز', required: true,
-        options: [{ value: 'IRR', label: 'تومان' }, { value: 'USD', label: 'دلار (نیازمند نرخ)' }],
+        options: [{ value: 'IRR', label: 'تومان' }],
         value: base
       })}
     </div>
