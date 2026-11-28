@@ -60,12 +60,6 @@ function renderShell(rootEl) {
               <span class="grow">${m.label}</span>
             </button>`).join('')}
         </div>
-        <div class="flex flex-col gap-2 mt-4">
-          <button class="drawer-item" data-route="onboarding" role="menuitem">
-            ${icon('clipboard-list', 'icon-lg')}
-            <span class="grow">تکمیل اطلاعات اولیه</span>
-          </button>
-        </div>
         <p class="text-[9px/1.5] text-fg-subtle text-center mt-4" style="margin-bottom:0">همراه مالی · نسخه ۱٫۰٫۰</p>
         <p class="text-[9px/1.5] text-fg-subtle text-center" style="margin:4px 0 0">داده‌ها فقط در همین مرورگر ذخیره می‌شوند</p>
       </div>
