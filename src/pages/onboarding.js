@@ -284,7 +284,7 @@ function view(step, draft) {
       ${STEPS.slice(1, 6).map((_, idx) => `<span style="width:${idx === i - 1 ? 22 : 8}px;height:6px;border-radius:99px;background:${idx <= i - 1 ? 'var(--brand)' : 'rgba(255,255,255,0.12)'};display:inline-block;transition:all .3s"></span>`).join('')}
     </div>`;
 
-  const page = (inner) => `<div class="page onboarding-page onboarding-page-${STEPS[step]}"><div class="animate-slide-up">${inner}</div></div>`;
+  const page = (inner) => `<div class="page onboarding-page onboarding-page-${STEPS[step]} ${['profile', 'income', 'expense', 'debt', 'assets'].includes(STEPS[step]) ? 'onboarding-page-form' : ''}"><div class="animate-slide-up">${inner}</div></div>`;
   const why = (text) => `<div class="note mt-2">${icon('lightbulb', 'icon-sm')}<span>${escapeHtml(text)}</span></div>`;
   const skipBtn = (label) => `<button class="btn btn-ghost btn-block btn-sm mt-2" data-next>${icon('skip-forward', 'icon-xs')} ${escapeHtml(label)}</button>`;
 
