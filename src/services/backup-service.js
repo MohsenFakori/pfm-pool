@@ -76,11 +76,6 @@ async function restoreBackup(data) {
     throw err;
   }
 
-  const currentMetadata = await db.transaction('appMetadata', 'readonly', (t) => t.getAll('appMetadata'));
-  const boundUser = currentMetadata.find((row) => row.key === 'serverBoundUserId') || null;
-  const deviceMetadata = boundUser
-    ? currentMetadata.filter((row) => row.key === `sync:device:${boundUser.value}`)
-    : [];
   const storeNames = [...BACKUP_STORE_KEYS, 'syncOutbox', 'syncStates', 'syncConflicts'];
   await db.transaction(storeNames, 'readwrite', (t) => {
     const ops = [];
@@ -93,8 +88,6 @@ async function restoreBackup(data) {
         ops.push(t.put(key, row));
       }
     }
-    if (boundUser) ops.push(t.put('appMetadata', boundUser));
-    for (const row of deviceMetadata) ops.push(t.put('appMetadata', row));
     return Promise.all(ops);
   });
   return { ok: true, summary: v.summary };
