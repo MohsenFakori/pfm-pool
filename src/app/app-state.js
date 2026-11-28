@@ -15,6 +15,7 @@ const state = {
   authUser: null,
   authStatus: 'unknown',
   authError: null,
+  syncStatus: null,
   settings: {
     calendar: 'jalali',       // تقویم نمایشی
     digitStyle: 'fa'          // ارقام فارسی/لاتین
