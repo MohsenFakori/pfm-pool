@@ -9,7 +9,8 @@ Backend مستقل محصول با Laravel 13، PHP 8.3+، MySQL و Laravel Sanc
 - endpoint سلامت، ثبت‌نام، ورود، نشست جاری، خروج و ارسال مجدد تأیید ایمیل پیاده‌سازی شده‌اند.
 - ثبت‌نام با ایمیل و گذرواژه انجام می‌شود؛ گذرواژه حداقل ۱۲ کاراکتر دارد و با cast امن Laravel هش می‌شود.
 - ایمیل‌ها در محیط محلی با mailer نوع `log` در فایل `storage/logs/laravel.log` ثبت می‌شوند.
-- فعلاً هیچ جدول مالی یا endpoint مالی پیاده‌سازی نشده است. ابتدا هویت و نشست باید پایدار شوند.
+- موتور اولیه Sync سمت سرور پیاده‌سازی شده، اما Outbox کلاینت هنوز به مخازن IndexedDB متصل نیست؛ تا آن زمان Sync عملیاتی چنددستگاهی در UI فعال نیست.
+- payloadهای مالی در این فاز در `sync_records` به‌صورت JSON نسخه‌دار ذخیره می‌شوند؛ validation دقیق هر aggregate و side effectهای مالی سروری هنوز باقی است.
 
 ## نیازمندی‌ها
 
@@ -55,6 +56,13 @@ composer test
 | GET | `/api/v1/auth/me` | نشست معتبر |
 | POST | `/api/v1/auth/logout` | نشست معتبر + CSRF |
 | POST | `/api/v1/auth/email/verification-notification` | نشست معتبر + CSRF |
+| POST | `/api/v1/devices/register` | ثبت دستگاه نشست معتبر |
+| GET | `/api/v1/devices` | فهرست دستگاه‌های حساب |
+| DELETE | `/api/v1/devices/{deviceId}` | لغو دسترسی دستگاه |
+| POST | `/api/v1/sync/push` | دریافت batch عملیات؛ دستگاه باید ثبت شده باشد |
+| GET | `/api/v1/sync/pull` | دریافت تغییرات با cursor رمزنگاری‌شده |
+| GET | `/api/v1/sync/status` | وضعیت sequence و تعارض‌ها |
+| POST | `/api/v1/sync/conflicts/{conflictId}/resolve` | انتخاب نسخه سرور یا ثبت مجدد نسخه محلی |
 | GET | `/api/v1/auth/email/verify/{id}/{hash}` | لینک امضاشده ایمیل |
 
 پیش از درخواست‌های تغییردهنده، کلاینت باید `GET /sanctum/csrf-cookie` را صدا بزند و مقدار decode‌شده کوکی `XSRF-TOKEN` را در هدر `X-XSRF-TOKEN` بفرستد.
