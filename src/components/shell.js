@@ -1,0 +1,143 @@
+// App Shell (فاز ۳) — قاب، ناوبری پایین با FAB، منوی کشویی
+// الگو: ui-kit.html (Bottom nav با دکمه شناور مرکزی برای ثبت تراکنش)
+(function (global) {
+  'use strict';
+  const HM = global.HM = global.HM || {};
+  const { icon } = HM.Components.Icons;
+  const { state } = HM.AppState;
+  const { escapeHtml } = HM.Components.UI;
+  // QuickAdd در زمان کلیک از namespace گرفته می‌شود (صفحات بعد از shell بارگذاری می‌شوند)
+
+const NAV_ITEMS = [
+  { route: 'dashboard', label: 'خانه', ic: 'home' },
+  { route: 'transactions', label: 'تراکنش‌ها', ic: 'receipt' },
+  { route: 'reports', label: 'گزارش‌ها', ic: 'chart-pie' },
+];
+
+const MENU_ITEMS = [
+  { route: 'dashboard', label: 'داشبورد', ic: 'home' },
+  { route: 'transactions', label: 'درآمد و هزینه', ic: 'receipt' },
+  { route: 'accounts', label: 'حساب‌ها', ic: 'landmark' },
+  { route: 'assets', label: 'دارایی‌ها', ic: 'coins' },
+  { route: 'liabilities', label: 'بدهی‌ها', ic: 'credit-card' },
+  { route: 'goals', label: 'اهداف مالی', ic: 'target' },
+  { route: 'budget', label: 'بودجه', ic: 'clipboard-list' },
+  { route: 'pyramid', label: 'هرم درآمدی', ic: 'layers' },
+  { route: 'coach', label: 'مربی مالی', ic: 'lightbulb' },
+  { route: 'reports', label: 'گزارش‌ها', ic: 'chart-pie' },
+  { route: 'settings', label: 'تنظیمات', ic: 'settings' }
+];
+
+function renderShell(rootEl) {
+  const name = state.profile?.displayName || 'کاربر';
+  const initial = name.trim().charAt(0) || 'م';
+  rootEl.innerHTML = `
+  <div class="app-frame">
+    <main class="app-content" id="app-content" aria-live="polite"></main>
+
+    <nav class="bottom-nav" aria-label="ناوبری اصلی">
+      ${NAV_ITEMS.slice(0, 2).map((n) => navBtn(n)).join('')}
+      <button class="nav-fab" id="fab-add" aria-label="ثبت سریع تراکنش" title="ثبت سریع تراکنش">
+        ${icon('plus', 'icon-lg')}
+      </button>
+      ${NAV_ITEMS.slice(2).map((n) => navBtn(n)).join('')}
+      <button class="nav-btn" id="nav-menu" aria-label="باز کردن منو">
+        ${icon('menu', 'icon-lg')}
+        <span class="nav-label">منو</span>
+      </button>
+    </nav>
+
+    <div class="drawer" id="drawer" aria-hidden="true">
+      <div class="drawer-backdrop" data-act="close-drawer"></div>
+      <div class="drawer-panel" role="menu" aria-label="منوی اصلی">
+        <div class="flex items-center gap-3 mb-4" style="padding:0 8px">
+          <div class="avatar">${escapeHtml(initial)}</div>
+          <div class="flex flex-col grow" style="min-width:0">
+            <span class="text-[14px/1.7] font-bold" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(name)}</span>
+            <span class="text-[11px/1.6] text-fg-muted">${state.profile?.baseCurrency === 'USD' ? 'ارز پایه: دلار' : 'ارز پایه: تومان'}</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2" id="drawer-items">
+          ${MENU_ITEMS.map((m) => `
+            <button class="drawer-item" data-route="${m.route}" role="menuitem">
+              ${icon(m.ic, 'icon-lg')}
+              <span class="grow">${m.label}</span>
+            </button>`).join('')}
+        </div>
+        <div class="flex flex-col gap-2 mt-4">
+          <button class="drawer-item" data-route="onboarding" role="menuitem">
+            ${icon('clipboard-list', 'icon-lg')}
+            <span class="grow">تکمیل اطلاعات اولیه</span>
+          </button>
+        </div>
+        <p class="text-[9px/1.5] text-fg-subtle text-center mt-4" style="margin-bottom:0">همراه مالی · نسخه ۱٫۰٫۰</p>
+        <p class="text-[9px/1.5] text-fg-subtle text-center" style="margin:4px 0 0">داده‌ها فقط در همین مرورگر ذخیره می‌شوند</p>
+      </div>
+    </div>
+
+    <div class="app-overlays" id="app-overlays"></div>
+  </div>`;
+
+  rootEl.querySelector('#fab-add').addEventListener('click', () => HM.Pages.QuickAdd.openQuickAdd());
+  rootEl.querySelector('#nav-menu').addEventListener('click', () => toggleDrawer(true));
+  const drawer = rootEl.querySelector('#drawer');
+  drawer.querySelector('.drawer-backdrop').addEventListener('click', () => toggleDrawer(false));
+  drawer.querySelectorAll('[data-route]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      toggleDrawer(false);
+      location.hash = `#/${btn.dataset.route}`;
+    });
+  });
+  updateNavActive();
+}
+
+function navBtn(n) {
+  return `
+  <button class="nav-btn" data-nav="${n.route}" aria-label="${n.label}">
+    ${icon(n.ic, 'icon-lg')}
+    <span class="nav-label">${n.label}</span>
+  </button>`;
+}
+
+function updateNavActive() {
+  const current = state.route.name;
+  document.querySelectorAll('.nav-btn[data-nav]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.nav === current);
+    btn.setAttribute('aria-current', btn.dataset.nav === current ? 'page' : 'false');
+  });
+  document.querySelectorAll('.drawer-item[data-route]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.route === current);
+  });
+}
+
+function toggleDrawer(open) {
+  const drawer = document.getElementById('drawer');
+  if (!drawer) return;
+  drawer.classList.toggle('open', open);
+  drawer.setAttribute('aria-hidden', String(!open));
+}
+
+/** سربرگ صفحات ثانویه (ui-kit: Header با دکمه بازگشت) */
+function pageHeader({ title, subtitle = null, backRoute = null, actionsHtml = '' }) {
+  return `
+  <div class="page-head">
+    ${backRoute
+      ? `<button class="btn-icon btn-icon-sm" data-nav-to="${backRoute}" aria-label="بازگشت">${icon('chevron-right', 'icon-lg')}</button>`
+      : '<span style="width:34px"></span>'}
+    <div class="flex flex-col grow" style="min-width:0">
+      <span class="page-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(title)}</span>
+      ${subtitle ? `<span class="text-[11px/1.6] text-fg-muted">${subtitle}</span>` : ''}
+    </div>
+    ${actionsHtml || '<span style="width:34px"></span>'}
+  </div>`;
+}
+
+function wirePageHeader(root) {
+  root.querySelectorAll('[data-nav-to]').forEach((btn) => {
+    btn.addEventListener('click', () => { location.hash = `#/${btn.dataset.navTo}`; });
+  });
+}
+
+  HM.Components.Shell = { renderShell, updateNavActive, toggleDrawer, pageHeader, wirePageHeader };
+  if (typeof module !== 'undefined' && module.exports) module.exports = HM.Components.Shell;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,20 @@
+{
+  "name": "personal-finance-app",
+  "version": "1.1.0",
+  "private": true,
+  "description": "اپلیکیشن مدیریت مالی شخصی و راهنمای رشد مالی — Vanilla JS (بدون فریمورک، بدون ES Module) + Tailwind CSS v4 از npm، Local-first (IndexedDB)",
+  "scripts": {
+    "start": "node server.js",
+    "build:css": "tailwindcss -i src/styles/input.css -o public/styles/app.css --minify",
+    "watch:css": "tailwindcss -i src/styles/input.css -o public/styles/app.css --watch",
+    "test": "node src/tests/run-tests.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

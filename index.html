@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="اپلیکیشن مدیریت مالی شخصی و راهنمای رشد مالی — ثبت درآمد، هزینه، دارایی، بدهی، اهداف و ارزش خالص؛ ارزیابی هرم درآمدی و مربی مالی قاعده‌محور. داده‌ها فقط در همین مرورگر ذخیره می‌شوند." />
+  <title>همراه مالی — مدیریت مالی شخصی و راهنمای رشد</title>
+  <link rel="icon" href="public/icons/favicon.svg" type="image/svg+xml" />
+  <!-- فونت Vazirmatn (محلی — بدون CDN) -->
+  <link rel="stylesheet" href="src/styles/fonts.css" />
+  <!-- Tailwind CSS v4 — خروجی build از npm (PRD §7.1): npx tailwindcss -i src/styles/input.css -o public/styles/app.css --minify -->
+  <link rel="stylesheet" href="public/styles/app.css" />
+</head>
+<body>
+  <noscript>
+    <div style="padding:24px;text-align:center;font-family:system-ui;direction:rtl">
+      برای اجرای «همراه مالی»، جاوااسکریپت باید فعال باشد.
+    </div>
+  </noscript>
+  <div id="app-root" class="app-boot"></div>
+
+  <!-- اسکریپت‌های کلاسیک (بدون ES Module) — ترتیب بارگذاری = ترتیب وابستگی
+       (app-state → infrastructure → domain → utils → repositories → services → components → app → pages → main) -->
+  <script src="src/app/app-state.js"></script>
+
+  <script src="src/infrastructure/ids.js"></script>
+  <script src="src/infrastructure/errors.js"></script>
+  <script src="src/infrastructure/migrations.js"></script>
+  <script src="src/infrastructure/database.js"></script>
+
+  <script src="src/domain/money.js"></script>
+  <script src="src/domain/jalali.js"></script>
+  <script src="src/domain/currency.js"></script>
+  <script src="src/domain/calculations.js"></script>
+  <script src="src/domain/pyramid-rules.js"></script>
+  <script src="src/domain/coach-rules.js"></script>
+  <script src="src/domain/completeness.js"></script>
+  <script src="src/domain/backup-format.js"></script>
+
+  <script src="src/utils/formatters.js"></script>
+  <script src="src/utils/validators.js"></script>
+
+  <script src="src/repositories/indexeddb/repositories.js"></script>
+  <script src="src/repositories/indexeddb/seed.js"></script>
+  <script src="src/repositories/interfaces.js"></script>
+  <script src="src/repositories/index.js"></script>
+
+  <script src="src/services/profile-service.js"></script>
+  <script src="src/services/rate-service.js"></script>
+  <script src="src/services/category-service.js"></script>
+  <script src="src/services/account-service.js"></script>
+  <script src="src/services/transaction-service.js"></script>
+  <script src="src/services/asset-service.js"></script>
+  <script src="src/services/liability-service.js"></script>
+  <script src="src/services/goal-service.js"></script>
+  <script src="src/services/budget-service.js"></script>
+  <script src="src/services/pyramid-service.js"></script>
+  <script src="src/services/coach-service.js"></script>
+  <script src="src/services/snapshot-service.js"></script>
+  <script src="src/services/report-service.js"></script>
+  <script src="src/services/backup-service.js"></script>
+  <script src="src/services/dashboard-service.js"></script>
+
+  <script src="src/components/icons.js"></script>
+  <script src="src/components/ui.js"></script>
+  <script src="src/components/charts.js"></script>
+  <script src="src/components/shell.js"></script>
+
+  <script src="src/app/router.js"></script>
+  <script src="src/app/bootstrap.js"></script>
+
+  <script src="src/pages/onboarding.js"></script>
+  <script src="src/pages/dashboard.js"></script>
+  <script src="src/pages/quick-add.js"></script>
+  <script src="src/pages/transactions.js"></script>
+  <script src="src/pages/accounts.js"></script>
+  <script src="src/pages/assets.js"></script>
+  <script src="src/pages/liabilities.js"></script>
+  <script src="src/pages/goals.js"></script>
+  <script src="src/pages/budget.js"></script>
+  <script src="src/pages/pyramid.js"></script>
+  <script src="src/pages/coach.js"></script>
+  <script src="src/pages/reports.js"></script>
+  <script src="src/pages/settings.js"></script>
+
+  <script src="src/main.js"></script>
+</body>
+</html>
