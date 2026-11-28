@@ -51,6 +51,7 @@ personal-finance-app/
 ├── package.json          # build:css / watch:css / start / test
 ├── public/               # فونت‌های vendored + styles/app.css (خروجی build Tailwind)
 ├── docs/                 # PRD، قواعد دامنه، مدل داده، موتور مالی، ADRها، نقشه راه، backlog
+├── backend/              # Backend مستقل Laravel 13 + MySQL + Sanctum (راهنما: backend/README.md)
 └── src/
     ├── main.js           # نقطه ورود (آخرین اسکریپت)
     ├── app/              # bootstrap، router، app-state (pub/sub)
