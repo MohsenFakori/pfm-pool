@@ -153,7 +153,7 @@ function openAccountSheet(existing, onDone) {
     <div class="mt-2">
       ${selectField({
         id: 'ac-currency', label: 'ارز حساب', required: true,
-        options: [{ value: 'IRR', label: 'تومان' }, { value: 'USD', label: 'دلار' }],
+        options: existing?.currency === 'USD'\n          ? [{ value: 'IRR', label: 'تومان' }, { value: 'USD', label: 'دلار (سابق)' }]\n          : [{ value: 'IRR', label: 'تومان' }],
         value: existing?.currency || base
       })}
     </div>
