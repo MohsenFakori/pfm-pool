@@ -76,6 +76,7 @@
     });
     const user = response?.data?.user || null;
     setUser(user, user ? 'authenticated' : 'unauthenticated');
+    if (user) await applyUserProfile(user);
     return user;
   }
 
