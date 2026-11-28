@@ -35,7 +35,7 @@ async function ensureSeeded() {
     );
   }
   const sv = await repos.metadata.get('schemaVersion');
-  if (sv == null) await repos.metadata.set('schemaVersion', SCHEMA_VERSION);
+  if (sv !== SCHEMA_VERSION) await repos.metadata.set('schemaVersion', SCHEMA_VERSION);
 }
 
 async function getProfile() {
@@ -47,10 +47,10 @@ async function getProfile() {
 async function ensureProfile() {
   const existing = await getProfile();
   if (existing) return existing;
-  return createProfile({ displayName: 'کاربر', baseCurrency: 'IRR' });
+  return createProfile({ displayName: 'کاربر', baseCurrency: 'IRT' });
 }
 
-async function createProfile({ displayName, baseCurrency = 'IRR', calendarType = 'jalali', digitStyle = 'fa' }) {
+async function createProfile({ displayName, baseCurrency = 'IRT', calendarType = 'jalali', digitStyle = 'fa' }) {
   const name = validateRequiredName(displayName, { label: 'نام نمایشی', field: 'displayName' });
   const currency = validateCurrency(baseCurrency);
   const now = new Date().toISOString();
