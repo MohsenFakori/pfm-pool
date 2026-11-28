@@ -12,6 +12,7 @@
     require('../infrastructure/database.js');
     require('../services/profile-service.js');
     require('../services/auth-service.js');
+    require('../services/sync-service.js');
     require('../services/snapshot-service.js');
   }
   const { loadSettingsMirror, setProfile, subscribe, state } = HM.AppState;
@@ -35,7 +36,7 @@ async function bootstrap() {
   loadSettingsMirror();
   try {
     await database.open();
-    await ensureSeeded();
+    if (!isServerMode()) await ensureSeeded();
     const profile = await ensureProfile();
     setProfile(profile);
   } catch (err) {
