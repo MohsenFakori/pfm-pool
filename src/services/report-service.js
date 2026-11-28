@@ -47,7 +47,7 @@
 /** خلاصه وضعیت: درآمد/هزینه ماه، دارایی، بدهی، ارزش خالص، ضربه‌گیر */
 async function summary() {
   const profile = await getProfile();
-  const base = profile?.baseCurrency || 'IRR';
+  const base = profile?.baseCurrency || 'IRT';
   const rate = (await getCurrentRate())?.rate ?? null;
   const monthKey = currentMonthKey();
 
@@ -158,7 +158,7 @@ async function trendReport() {
       accounts: await listAccounts({ activeOnly: true }),
       assets: await listAssets({ activeOnly: true }),
       liabilities: await listLiabilities({}),
-      baseCurrency: profile?.baseCurrency || 'IRR',
+      baseCurrency: profile?.baseCurrency || 'IRT',
       usdRateToman: rate
     });
     rows.push({ monthKey: current, income: totals.income, expense: totals.expense, netWorth: nw.netWorthMinor });
