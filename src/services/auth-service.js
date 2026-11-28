@@ -43,12 +43,40 @@
     notify('auth');
   }
 
+  async function bindLocalAccount(user) {
+    const metadata = HM.Repos?.repos?.metadata;
+    if (!metadata) throw new Error('ذخیره‌سازی محلی برای اتصال حساب آماده نیست.');
+    const current = await metadata.get('serverBoundUserId');
+    const userId = String(user.id);
+    if (current && String(current) !== userId) {
+      throw new Error('این دستگاه به حساب دیگری متصل است. برای ورود با حساب جدید، ابتدا از داده‌های محلی پشتیبان بگیرید و آن‌ها را پاک کنید.');
+    }
+    if (!current) await metadata.set('serverBoundUserId', userId);
+  }
+
+  async function activateUser(user) {
+    await bindLocalAccount(user);
+    state.authUser = user;
+    state.authStatus = 'authenticated';
+    try {
+      if (HM.Services.Sync?.start) await HM.Services.Sync.start();
+      await applyUserProfile(user);
+      notify('auth');
+      return user;
+    } catch (error) {
+      await getApi().post('/auth/logout', {}).catch(() => null);
+      if (HM.Services.Sync?.stop) await HM.Services.Sync.stop();
+      setUser(null, 'unauthenticated');
+      throw error;
+    }
+  }
+
   async function restoreSession() {
     try {
       const response = await getApi().get('/auth/me');
       const user = response?.data?.user || null;
-      setUser(user, user ? 'authenticated' : 'unauthenticated');
-      if (user) await applyUserProfile(user);
+      if (user) await activateUser(user);
+      else setUser(null, 'unauthenticated');
       return { authenticated: Boolean(user), user };
     } catch (error) {
       if (error?.status === 401) {
@@ -62,12 +90,21 @@
   async function login({ email, password, remember = false }) {
     const response = await getApi().post('/auth/login', { email, password, remember });
     const user = response?.data?.user || null;
-    setUser(user, user ? 'authenticated' : 'unauthenticated');
-    if (user) await applyUserProfile(user);
-    return user;
+    if (!user) throw new Error('پاسخ حساب کاربری از سرور دریافت نشد.');
+    try {
+      await activateUser(user);
+      return user;
+    } catch (error) {
+      await getApi().post('/auth/logout', {}).catch(() => null);
+      throw error;
+    }
   }
 
   async function register({ name, email, password, passwordConfirmation }) {
+    const bound = await HM.Repos.repos.metadata.get('serverBoundUserId');
+    if (bound) {
+      throw new Error('این دستگاه قبلاً به یک حساب متصل شده است. برای ساخت حساب جدید، ابتدا از داده‌های محلی پشتیبان بگیرید و آن‌ها را پاک کنید.');
+    }
     const response = await getApi().post('/auth/register', {
       name,
       email,
@@ -75,13 +112,19 @@
       password_confirmation: passwordConfirmation
     });
     const user = response?.data?.user || null;
-    setUser(user, user ? 'authenticated' : 'unauthenticated');
-    if (user) await applyUserProfile(user);
-    return user;
+    if (!user) throw new Error('پاسخ حساب کاربری از سرور دریافت نشد.');
+    try {
+      await activateUser(user);
+      return user;
+    } catch (error) {
+      await getApi().post('/auth/logout', {}).catch(() => null);
+      throw error;
+    }
   }
 
   async function logout() {
     await getApi().post('/auth/logout', {});
+    if (HM.Services.Sync?.stop) await HM.Services.Sync.stop();
     setUser(null, 'unauthenticated');
   }
 
