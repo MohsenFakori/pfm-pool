@@ -21,6 +21,8 @@ final class SyncService
 {
     private const AGGREGATE_TYPES = [
         'account',
+        'account_effect',
+        'exchange_rate',
         'category',
         'transaction',
         'asset',
