@@ -113,3 +113,65 @@
 - v2 → v3: بازسازی ایندکس‌های یکتای `monthlySnapshots.monthKey` و `accountEffects.refId` (در v1/v2 با keyPath نامعتبر ساخته شده بودند) + حذف رکوردهای تکراری Snapshot. این ایندکس‌ها برای «یک Snapshot در هر ماه» و Idempotency اثرهای حسابی حیاتی‌اند.
 - Runner: `infrastructure/migrations.js` با تست ارتقا/شکست؛ نسخه فعلی در `appMetadata.schemaVersion`.
 - محدوده قابل بازیابی Backup: schema نسخه ۱ تا ۳.
+
+---
+
+# الحاقیه 2.0 — مدل داده سروری و چندکاربره
+
+## اصول
+MySQL مرجع نهایی داده حساب است و IndexedDB replica/cache و Outbox کلاینت. تمام رکوردهای متعلق به کاربر user_id دارند که فقط از principal احراز‌شده سرور تعیین می‌شود. شناسه‌ها UUID، مبالغ integer تومان، زمان‌ها UTC و عملیات چندمرحله‌ای transaction هستند. رکوردهای sync دارای version و created_at/updated_at و حذف همگام‌شونده دارای deleted_at/tombstone هستند.
+
+## هویت
+- users: id, name, email?, phone?, password_hash, verification fields, status, last_login_at, timestamps. روش نهایی شناسه ورود (ایمیل/موبایل) باید قبل از UX ثبت‌نام تثبیت شود.
+- user_profiles: id, user_id unique, display_name, base_currency=IRT, calendar_type, digit_style, onboarding_status, version, timestamps.
+- user_devices: id, user_id, client_instance_id, device_label?, last_seen_at, last_sync_cursor?, revoked_at?, timestamps.
+- نشست/token با سازوکار استاندارد Laravel مدیریت می‌شود؛ secret خام در log یا پنل قابل مشاهده نیست.
+
+## داده مالی سروری
+جداول متناظر دامنه فعلی: accounts, categories, transactions, exchange_rates, assets, liabilities, financial_goals, goal_allocations, budgets, coach_recommendations, pyramid_assessments, monthly_snapshots, account_effects و app_settings. تمام آن‌ها user_id دارند. معنای فیلدها و قواعد مالی فعلی حفظ شود؛ تغییر نام/normalize فقط با migration مستند و بدون حذف معنا انجام شود.
+
+## Sync
+- sync_operations: id, user_id, device_id, operation_id, aggregate_type, aggregate_id, operation_type, base_version, payload, status, server_sequence, created_at. Unique(user_id, operation_id).
+- sync_changes: sequence monotonic, user_id, aggregate_type, aggregate_id, aggregate_version, change_type, changed_at. Index(user_id, sequence).
+- sync_conflicts: id, user_id, device_id, aggregate_type, aggregate_id, local_payload, server_payload, local_base_version, server_version, status, resolution, timestamps.
+- sync_tombstones: id, user_id, aggregate_type, aggregate_id, deleted_version, deleted_at.
+
+## فروش و دسترسی
+- plans: id, code unique, name, description, billing_type(lifetime|recurring_period), period_unit?, period_count?, price_amount, currency=IRT, is_active, is_listed, sort_order, timestamps.
+- plan_features: id, plan_id, feature_key, label, value_type, value, timestamps.
+- orders: id, user_id, order_number unique, status, subtotal_amount, discount_amount, total_amount, currency=IRT, coupon_id?, created_at, paid_at?, updated_at.
+- order_items: id, order_id, plan_id?, plan_code_snapshot, plan_name_snapshot, billing_type_snapshot, period_snapshot?, features_snapshot, unit_price_snapshot, quantity, discount_snapshot, line_total_snapshot, created_at.
+- payments: id, order_id, provider_key, environment(test|live), provider_reference?, amount, currency, status, idempotency_key unique, metadata, confirmed_at?, timestamps.
+- subscriptions: id, user_id, order_item_id, plan_id?, status, starts_at, ends_at?, is_lifetime, timestamps.
+- subscription_events: id, subscription_id, event_type, actor_type, actor_id?, payload, created_at; append-only.
+- access_grants: id, user_id, grant_type, scope, starts_at, ends_at?, reason, issued_by_admin_id, revoked_at?, created_at.
+- coupons: id, code unique normalized, discount_type(percentage|fixed), discount_value, starts_at?, ends_at?, global_usage_limit?, per_user_usage_limit?, minimum_order_amount?, is_active, allow_stacking=false, timestamps.
+- coupon_plan: coupon_id, plan_id.
+- coupon_redemptions: id, coupon_id, user_id, order_id, discount_amount, created_at.
+- payment_providers: id, provider_key unique, environment, is_active, configuration_reference, timestamps. Secrets خارج DB قابل نمایش و در environment/secret manager هستند.
+
+## مدیریت و رضایت پشتیبانی
+- admin_users: id, name, email unique, password_hash, role(super_admin|admin|support), status, last_login_at?, timestamps.
+- support_consents: id, user_id, scope, purpose, starts_at, expires_at, revoked_at?, created_at. Scope باید منابع/فیلدهای مجاز را مشخص کند.
+- support_access_logs: id, consent_id, admin_user_id, user_id, reason, resource_type, resource_id?, fields_accessed, accessed_at, result. Append-only.
+- audit_logs: id, actor_type, actor_id, action, resource_type, resource_id, user_id?, metadata, ip_hash?, created_at. credential و اطلاعات مالی حساس در metadata ثبت نشود.
+
+## قیود
+- تمام عملیات مالی، سفارش، پرداخت، تخفیف، اشتراک و grant با transaction انجام می‌شوند.
+- snapshot سفارش و رویدادهای پرداخت/اشتراک append-only هستند؛ اصلاح با رویداد جبرانی انجام می‌شود.
+- غیرفعال‌شدن پلن، اشتراک فعال یا سفارش قبلی را حذف نمی‌کند.
+- lifetime دارای ends_at=null است؛ اشتراک مدت‌دار باید ends_at معتبر داشته باشد.
+- entitlement از subscription یا AccessGrant معتبر محاسبه می‌شود؛ نه از state کلاینت.
+- مالکیت باید در query/service/policy بررسی شود؛ FK به‌تنهایی جلوی IDOR را نمی‌گیرد.
+- schema سرور و schema محلی مستقل version می‌خورند. UUIDهای IndexedDB حفظ می‌شوند. user_id ارسالی کلاینت مرجع اعتماد نیست.
+- Backup/Restore شخصی می‌تواند حفظ شود، اما migration wizard کاربران قدیمی لازم نیست.
+
+
+## 6. ملاحظات تکمیلی برای تکامل منطق مالی
+
+- مدل داده، داده‌های ثبت‌شده کاربر را از خروجی‌های محاسباتی جدا می‌کند؛ خروجی‌هایی مانند net worth، نسبت بدهی، پوشش ضربه‌گیر، مرحله هرم و توصیه مربی باید قابل بازسازی باشند.
+- موجودیت‌های مشتق‌شده باید `calculation_version` یا `ruleset_version`، زمان محاسبه و در صورت نیاز شناسه/نسخه ورودی مبنا را نگه دارند.
+- نسخه قواعد مالی با نسخه schema یا API یکی نیست؛ تغییر فرمول لزوماً به migration ساختاری دیتابیس نیاز ندارد.
+- هر تغییر فرمولی باید تصمیم بگیرد که فقط روی داده جدید اثر دارد یا Snapshotهای گذشته را بازسازی می‌کند. بازنویسی بی‌اعلان تاریخچه ممنوع است.
+- ساختار ذخیره‌سازی نباید آستانه‌های هرم، فرمول‌های نسبت یا اولویت‌های مربی را به enum/constraint سخت و غیرقابل‌تغییر تبدیل کند، مگر آنکه آن محدودیت واقعاً invariant داده باشد.
+- قرارداد سروری مبلغ تومان را با `IRT` ذخیره/منتقل می‌کند. ناسازگاری فعلی کلاینت (`IRR` با برچسب تومان) باید قبل از اتصال به API اصلاح شود؛ تبدیل عددی ۱۰ برابری مجاز نیست.

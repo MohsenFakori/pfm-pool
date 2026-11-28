@@ -22,3 +22,38 @@
 | 13 | توسعه پس از MVP | بک‌اند، Sync، PWA و… | ⏸ خارج از MVP (PRD §3.3) |
 
 جزئیات کامل هر فاز (هدف، کارها، موجودیت‌ها، تست‌ها، معیار پذیرش): فصل ۱۲ سند `PRD.md`.
+
+---
+
+# نقشه راه بازنگری‌شده پلتفرم (نسخه 2.0)
+
+این نقشه راه بر فازبندی محلی قبلی تقدم دارد. تکمیل فازهای قبلی به معنی آماده‌بودن محصول برای انتشار چندکاربره نیست.
+
+| فاز | عنوان | خروجی | اولویت |
+|---|---|---|---|
+| 0 | تثبیت معماری | ADRها، threat model، قرارداد API، تصمیم روش احراز هویت و پروتکل Sync | P0 |
+| 1 | Backend foundation | Laravel، MySQL، migration، محیط‌ها، logging، error handling و API versioning | P0 |
+| 2 | Identity & tenancy | ثبت‌نام/ورود/خروج، بازیابی دسترسی، نشست امن، نقش‌ها، policy و جداسازی tenant | P0 |
+| 3 | Commerce | پلن پویا، سفارش، پرداخت sandbox، provider abstraction، کوپن، اشتراک و AccessGrant | P0 |
+| 4 | Financial API | مدل مالی سروری، user_id، validation، transaction و endpointهای دامنه | P0 |
+| 5 | Sync engine | IndexedDB replica، Outbox، idempotency، cursor، version، tombstone و تعارض | P0 |
+| 6 | Client integration | اتصال Vanilla JS فعلی به API، auth lifecycle، entitlement guard و وضعیت sync | P0 |
+| 7 | Admin panel | مدیریت کاربر، پلن، سفارش، پرداخت آزمایشی، اشتراک، کوپن و grants | P0 |
+| 8 | Privacy & support | consent scope/expiry/revoke، support read-only و audit log | P0 |
+| 9 | FX display | نرخ تاریخ‌دار تومان/دلار، معادل جاری و تاریخی، منبع و زمان نرخ | P1 |
+| 10 | QA و انتشار | تست چندکاربره، IDOR، race، recovery، امنیت، backup و انتشار محدود | P0 |
+| 11 | توسعه آینده | PWA، WebSocket، اعلان، اتصال بانکی و تحلیل پیشرفته | P2 |
+
+## دروازه‌های انتشار
+- Alpha داخلی: هویت، backend مالی و sandbox پرداخت فعال؛ تست جداسازی tenant پاس.
+- Private beta: Sync چنددستگاهی، پنل مدیر، رضایت پشتیبانی و audit کامل؛ تست امنیت و بازیابی پاس.
+- Public release: خرید و تاریخچه سفارش قابل اتکا، سیاست حریم خصوصی روشن، backup عملیاتی و پایش خطا برقرار.
+
+## وابستگی‌های بحرانی
+1. مدل مالکیت و احراز هویت قبل از API مالی.
+2. operation protocol، version و conflict policy قبل از Sync کلاینت.
+3. entitlement سمت سرور قبل از paywall.
+4. consent و audit قبل از support mode.
+5. اتصال درگاه واقعی فقط پس از sandbox، idempotency و reconciliation.
+
+PWA، WebSocket، تمدید خودکار، refund خودکار، grace period، اتصال بانکی، AI و مشاوره سرمایه‌گذاری بدون ADR جدید وارد انتشار نخست نمی‌شوند.
