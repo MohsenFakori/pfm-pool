@@ -50,7 +50,7 @@ async function ensureProfile() {
   return createProfile({ displayName: 'کاربر', baseCurrency: 'IRR' });
 }
 
-async function createProfile({ displayName, baseCurrency = 'IRR', calendarType = 'jalali', digitStyle = 'fa', onboardingStatus = 'profile-done' }) {
+async function createProfile({ displayName, baseCurrency = 'IRR', calendarType = 'jalali', digitStyle = 'fa' }) {
   const name = validateRequiredName(displayName, { label: 'نام نمایشی', field: 'displayName' });
   const currency = validateCurrency(baseCurrency);
   const now = new Date().toISOString();
@@ -62,7 +62,6 @@ async function createProfile({ displayName, baseCurrency = 'IRR', calendarType =
     baseCurrency: currency,
     calendarType,
     digitStyle,
-    onboardingStatus,
     createdAt: now,
     updatedAt: now
   };
@@ -76,13 +75,12 @@ async function updateProfile(id, patch) {
     if (patch.baseCurrency != null) rec.baseCurrency = validateCurrency(patch.baseCurrency);
     if (patch.calendarType != null) rec.calendarType = patch.calendarType === 'gregorian' ? 'gregorian' : 'jalali';
     if (patch.digitStyle != null) rec.digitStyle = patch.digitStyle === 'en' ? 'en' : 'fa';
-    if (patch.onboardingStatus != null) rec.onboardingStatus = patch.onboardingStatus;
     rec.updatedAt = new Date().toISOString();
     return rec;
   });
 }
 
-/* ---------- ارزیابی اولیه onboarding (ADR-005: برآورد، نه تراکنش) ---------- */
+/* ---------- برآوردهای اختیاری درآمد و هزینه؛ مستقل از راه‌اندازی اولیه ---------- */
 async function getInitialAssessment() {
   return repos.metadata.get('initialAssessment', {
     avgMonthlyIncomeMinor: null,
@@ -90,7 +88,7 @@ async function getInitialAssessment() {
     debtChecked: false,
     hasNoDebt: false,
     capturedAt: null,
-    source: 'onboarding'
+    source: 'user_estimate'
   });
 }
 
