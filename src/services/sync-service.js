@@ -193,6 +193,7 @@
         } else {
           await repos().metadata.set(enabledKey(userId), false);
           await repos().metadata.set(initializedKey(userId), true);
+          await ensureSeededIfNeeded();
           startListeners();
           return { enabled: false, reason: 'initial-import-declined' };
         }
@@ -208,6 +209,7 @@
         } else {
           await repos().metadata.set(enabledKey(userId), false);
           await repos().metadata.set(initializedKey(userId), true);
+          await ensureSeededIfNeeded();
           startListeners();
           return { enabled: false, reason: 'local-server-data-collision' };
         }
