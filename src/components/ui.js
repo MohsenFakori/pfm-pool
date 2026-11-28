@@ -176,7 +176,7 @@ function textField({ id, label, placeholder = '', value = '', icon: ic = null, h
   </div>`;
 }
 
-function moneyField({ id, label, currency = 'IRR', value = '', placeholder = '۰', hint = '', required = false, quickAmounts = null }) {
+function moneyField({ id, label, currency = 'IRT', value = '', placeholder = '۰', hint = '', required = false, quickAmounts = null }) {
   const quick = quickAmounts
     ? `<div class="flex items-center gap-1.5 mt-2">${quickAmounts.map((q) => `<button type="button" class="quick-amount grow" data-quick="${q.minor}" data-target="${id}">${escapeHtml(q.label)}</button>`).join('')}</div>`
     : '';
@@ -316,7 +316,7 @@ function moneyNum(amountMinor, currency, opts = {}) {
   return escapeHtml(formatMoney(amountMinor, currency, { ...opts, ...fmtOpts(), withUnit: false }).num);
 }
 function baseCurrency() {
-  return state.profile?.baseCurrency || 'IRR';
+  return state.profile?.baseCurrency || 'IRT';
 }
 
 /* ---------- Enter → فیلد بعدی (PRD §6.5) ---------- */
