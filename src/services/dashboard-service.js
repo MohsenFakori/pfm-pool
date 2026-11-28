@@ -55,7 +55,7 @@
 
 async function loadDashboard() {
   const profile = await getProfile();
-  const base = profile?.baseCurrency || 'IRR';
+  const base = profile?.baseCurrency || 'IRT';
   const rate = (await getCurrentRate())?.rate ?? null;
   const monthKey = currentMonthKey();
 
@@ -77,7 +77,7 @@ async function loadDashboard() {
     accounts, assets, liabilities,
     transactionsCount: activeTx.length,
     hasEmergencyGoal: goals.some((g) => g.goalType === 'emergency_fund'),
-    exchangeRateNeeded: base === 'IRR' && (assets.some((a) => a.currency === 'USD') || accounts.some((a) => a.currency === 'USD')),
+    exchangeRateNeeded: base === 'IRT' && (assets.some((a) => a.currency === 'USD') || accounts.some((a) => a.currency === 'USD')),
     hasUsableRate: rate != null
   });
 
