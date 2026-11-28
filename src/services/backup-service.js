@@ -25,7 +25,8 @@ async function exportBackup() {
   const stores = {};
   for (const key of BACKUP_STORE_KEYS) {
     if (key === 'appMetadata') {
-      stores.appMetadata = await repos.metadata.db.transaction('appMetadata', 'readonly', (t) => t.getAll('appMetadata'));
+      const metadata = await repos.metadata.db.transaction('appMetadata', 'readonly', (t) => t.getAll('appMetadata'));
+      stores.appMetadata = metadata.filter((row) => row.key !== 'serverBoundUserId' && !String(row.key).startsWith('sync:'));
     } else {
       stores[key] = await repos[key].list();
     }
@@ -75,17 +76,23 @@ async function restoreBackup(data) {
     throw err;
   }
 
-  const storeNames = BACKUP_STORE_KEYS;
+  const currentMetadata = await db.transaction('appMetadata', 'readonly', (t) => t.getAll('appMetadata'));
+  const boundUser = currentMetadata.find((row) => row.key === 'serverBoundUserId') || null;
+  const deviceMetadata = currentMetadata.filter((row) => String(row.key).startsWith('sync:device:'));
+  const storeNames = [...BACKUP_STORE_KEYS, 'syncOutbox', 'syncStates', 'syncConflicts'];
   await db.transaction(storeNames, 'readwrite', (t) => {
     const ops = [];
-    for (const key of storeNames) {
-      ops.push(t.clear(key));
+    for (const key of storeNames) ops.push(t.clear(key));
+    for (const key of BACKUP_STORE_KEYS) {
       const rows = data.stores[key] || [];
       for (const row of rows) {
+        if (key === 'appMetadata' && (row.key === 'serverBoundUserId' || String(row.key).startsWith('sync:'))) continue;
         normalizeLegacyCurrencyFields(row);
         ops.push(t.put(key, row));
       }
     }
+    if (boundUser) ops.push(t.put('appMetadata', boundUser));
+    for (const row of deviceMetadata) ops.push(t.put('appMetadata', row));
     return Promise.all(ops);
   });
   return { ok: true, summary: v.summary };
@@ -93,8 +100,9 @@ async function restoreBackup(data) {
 
 /** حذف امن همه داده‌ها (تنظیمات) — بدون حذف خود پایگاه داده (سازگاری آینده) */
 async function deleteAllData() {
-  await db.transaction(BACKUP_STORE_KEYS, 'readwrite', (t) =>
-    Promise.all(BACKUP_STORE_KEYS.map((key) => t.clear(key)))
+  const storeNames = [...BACKUP_STORE_KEYS, 'syncOutbox', 'syncStates', 'syncConflicts'];
+  await db.transaction(storeNames, 'readwrite', (t) =>
+    Promise.all(storeNames.map((key) => t.clear(key)))
   );
 }
 
