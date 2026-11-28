@@ -201,3 +201,24 @@ MySQL مرجع نهایی داده حساب است و IndexedDB replica/cache و
 - در Snapshotها کلید `USD_IRR` به `USD_IRT` تغییر نام می‌دهد.
 - نرخ جدید با `baseCurrency: USD` و `quoteCurrency: IRT` ذخیره می‌شود؛ یعنی مقدار نرخ همچنان «تومان برای هر دلار» است.
 - رکوردهای دلاری قدیمی حفظ می‌شوند؛ ایجاد حساب، دارایی، بدهی و تراکنش جدید با IRT محدود شده است.
+
+
+---
+
+## الحاقیه نسخه 2.4 — جداول Sync سروری
+
+جداول زیر برای دریافت و همگرایی داده‌های چنددستگاهی اضافه شده‌اند:
+
+| جدول | نقش |
+|---|---|
+| `sync_devices` | دستگاه‌های ثبت‌شده هر کاربر و وضعیت لغو دسترسی |
+| `sync_records` | آخرین نسخه هر aggregate با کلید مالک + نوع + شناسه؛ payload خام JSON |
+| `sync_operations` | idempotency و نتیجه هر operation در محدوده کاربر |
+| `sync_changes` | دفتر تغییرات append-only با sequence افزایشی |
+| `sync_conflicts` | snapshot سرور و payload محلی برای حل آگاهانه تعارض |
+
+- `aggregate_id` همان شناسه prefixed ULID-like فعلی کلاینت است؛ `operation_id` و `device_id` UUID هستند.
+- تمام queryهای Sync با `user_id` نشست جاری scope می‌شوند؛ شناسه مالک از payload دریافت نمی‌شود.
+- `sync_records.payload` در این فاز لایه دریافت و نسخه‌بندی داده خام است؛ جداول relational مالی و read modelهای قابل‌محاسبه جداگانه توسعه می‌یابند.
+- `sync_changes.id` sequence سروری است؛ cursor با Laravel Crypt رمزنگاری و به user scope می‌شود.
+- حذف با tombstone و version جدید ثبت می‌شود؛ رکورد tombstone با upsert قدیمی احیا نمی‌شود.
