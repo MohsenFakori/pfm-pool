@@ -82,7 +82,8 @@ async function restoreBackup(data) {
       ops.push(t.clear(key));
       const rows = data.stores[key] || [];
       for (const row of rows) {
-        ops.push(t.put(key, normalizeLegacyCurrencyFields(row) ? row : row));
+        normalizeLegacyCurrencyFields(row);
+        ops.push(t.put(key, row));
       }
     }
     return Promise.all(ops);
