@@ -131,4 +131,5 @@
 | BE-004 | بازیابی گذرواژه و مدیریت نشست/دستگاه | باز | reset امن، revoke session و فهرست دستگاه‌ها تست شوند |
 | BE-005 | ثبت‌نام تجاری/Entitlement | باز | ثبت‌نام به‌تنهایی دسترسی مالی ایجاد نکند |
 | BE-006 | Financial schema و Sync API | باز | قرارداد source facts، idempotency و conflict resolution با تست Integration تأیید شود |
+| BE-007 | تثبیت Composer dependencies | پس از اولین نصب محلی باید `backend/composer.lock` commit شود | CI از lockfile ثابت استفاده کند و `composer install` بدون update ناخواسته انجام شود |
 
