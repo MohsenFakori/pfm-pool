@@ -156,3 +156,6 @@
 | SYNC-006 | UI وضعیت Sync و حل تعارض | باز | queued/synced/conflicted و انتخاب نسخه‌ها شفاف نمایش داده شود |
 | SYNC-007 | allowlist و domain validation هر aggregate | باز | فیلدهای مشتق‌شده/حساس و side effectهای مالی فقط با commandهای مجاز سرور پذیرفته شوند |
 | SYNC-008 | full resync و account isolation در خروج | باز | داده و Outbox کاربر A به کاربر B نشت نکند |
+| SYNC-009 | اعتبارسنجی ارجاع‌های بین aggregateها | باز | accountId/categoryId/goalId و سایر referenceها باید به رکورد همان user تعلق داشته باشند |
+| SYNC-010 | سیاست نگهداری change log و tombstone | باز | retention، resync اجباری و حذف امن تاریخچه تعریف و تست شود |
+| SYNC-011 | کنترل entitlement برای Sync | باز | endpointهای Sync فقط برای کاربر دارای دسترسی معتبر فعال شوند |
