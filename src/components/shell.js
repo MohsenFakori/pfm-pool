@@ -34,6 +34,7 @@ function renderShell(rootEl) {
   rootEl.innerHTML = `
   <div class="app-frame">
     <div class="note warning" id="sync-warning" hidden style="margin:12px 12px 0">اطلاعات ورود شما به حساب سرور متصل است، اما داده‌های مالی هنوز فقط در همین دستگاه ذخیره می‌شوند و Sync چنددستگاهی فعال نشده است.</div>
+    <div class="note warning" id="email-verification-warning" hidden style="margin:12px 12px 0">ایمیل حساب شما هنوز تأیید نشده است. برای فعال‌شدن امکاناتی مانند خرید، ایمیل خود را تأیید کنید. <button type="button" id="resend-verification" class="link-btn">ارسال دوباره لینک</button></div>
     <main class="app-content" id="app-content" aria-live="polite"></main>
 
     <nav class="bottom-nav" aria-label="ناوبری اصلی">
@@ -82,6 +83,18 @@ function renderShell(rootEl) {
       location.hash = `#/${btn.dataset.route}`;
     });
   });
+  root.querySelector('#resend-verification')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await HM.Services.Auth.sendVerification();
+      HM.Components.UI.toast('لینک تأیید دوباره ارسال شد.', 'success');
+    } catch (error) {
+      HM.Components.UI.toast(error?.message || 'ارسال ایمیل انجام نشد.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
   root.querySelector('#drawer-logout')?.addEventListener('click', async () => {
     try {
       await HM.Services.Auth.logout();
@@ -113,8 +126,11 @@ function updateNavActive() {
   if (drawer) drawer.style.display = authRoute ? 'none' : '';
   const logout = document.getElementById('drawer-logout');
   if (logout) logout.hidden = !state.authUser;
+  const serverAuth = Boolean(state.authUser && HM.Services?.Auth?.isServerMode());
   const syncWarning = document.getElementById('sync-warning');
-  if (syncWarning) syncWarning.hidden = !(state.authUser && HM.Services.Auth?.isServerMode());
+  if (syncWarning) syncWarning.hidden = !serverAuth;
+  const verificationWarning = document.getElementById('email-verification-warning');
+  if (verificationWarning) verificationWarning.hidden = !(serverAuth && !state.authUser.email_verified);
   document.querySelectorAll('.nav-btn[data-nav]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.nav === current);
     btn.setAttribute('aria-current', btn.dataset.nav === current ? 'page' : 'false');
