@@ -49,6 +49,11 @@ test('Currency: تبدیل USD→IRT با نرخ (minor=سنت؛ ۱ دلار = X
   assertEqual(convertMinor(250, 'USD', 'IRT', 1000000), 2500000); // ۲.۵ دلار = ۲.۵م تومان
 });
 
+test('Currency: legacy IRR conversion alias normalizes to IRT', () => {
+  assertEqual(convertMinor(100, 'USD', 'IRR', 60000), 60000);
+  assertEqual(convertMinor(60000, 'IRR', 'USD', 60000), 100);
+});
+
 test('Currency: نرخ صفر/نامعتبر → null (ارزش‌گذاری‌نشده)', () => {
   assertEqual(convertMinor(100, 'USD', 'IRT', 0), null);
   assertEqual(convertMinor(100, 'USD', 'IRT', null), null);
