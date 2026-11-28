@@ -39,7 +39,7 @@ const ASSET_TYPES = [
   { value: 'other', label: 'سایر', icon: 'tag', liquidity: 'low' }
 ];
 
-const BASE_CURRENCIES = ['IRR'];
+const BASE_CURRENCIES = ['IRT'];
 
 async function listAssets({ activeOnly = false, type = null } = {}) {
   const all = await repos.assets.list();
@@ -63,7 +63,7 @@ async function createAsset(input) {
   }
   let value = currentValueMinor;
   if (valuationMode === 'quantity_unit') {
-    validateAmount(quantity, { label: 'مقدار', allowZero: false, currency: 'IRR' });
+    validateAmount(quantity, { label: 'مقدار', allowZero: false, currency: 'IRT' });
     validateAmount(unitPriceMinor / (currency === 'USD' ? 100 : 1), { label: 'قیمت واحد', currency, allowZero: true });
     value = Math.round(quantity * unitPriceMinor);
   } else {
