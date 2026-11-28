@@ -28,7 +28,7 @@ function validateRequiredName(name, { field = 'name', label = 'عنوان', min 
 }
 
 /** مبلغ ورودی (major) → minor؛ باید مثبت و در محدوده امن باشد */
-function validateAmount(raw, { field = 'amount', label = 'مبلغ', allowZero = false, currency = 'IRR', max = 9e15 } = {}) {
+function validateAmount(raw, { field = 'amount', label = 'مبلغ', allowZero = false, currency = 'IRT', max = 9e15 } = {}) {
   const n = typeof raw === 'number' ? raw : parseAmountInput(raw);
   if (n == null || !Number.isFinite(n)) throw new ValidationError(`${label} را وارد کنید.`, field);
   if (n < 0 || (!allowZero && n === 0)) throw new ValidationError(`${label} باید بزرگ‌تر از صفر باشد.`, field);
