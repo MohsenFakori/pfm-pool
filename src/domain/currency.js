@@ -3,43 +3,42 @@
 (function (global) {
   'use strict';
   const HM = global.HM = global.HM || {};
-  // در Node (برای تست‌ها) وابستگی‌ها خودکار require می‌شوند؛ در مرورگر ترتیب <script> تضمین است
 
-// ارز و تبدیل — نرخ جهت یکتا: ۱ دلار = X تومان (PRD §9.5)
-// تبدیل همیشه Math.round روی صحیح‌ها؛ نرخ نامعتبر → null یعنی «ارزش‌گذاری‌نشده»
+  // Canonical Toman code is IRT. IRR remains a read-compatibility alias for legacy records.
+  const USD_IRT_DIRECTION_NOTE = 'جهت یکتای نرخ: ۱ دلار = X تومان (یک نرخ فعال، نه خرید/فروش)';
 
-const USD_IRT_DIRECTION_NOTE = 'جهت یکتای نرخ: ۱ دلار = X تومان (یک نرخ فعال، نه خرید/فروش)';
+  function normalizeCurrencyCode(currency) {
+    return currency === 'IRR' ? 'IRT' : currency;
+  }
 
-/** تبدیل مبلغ minor بین IRT/USD؛ خروجی minorِ ارز مقصد یا null
- * نرخ: ۱ دلار (major) = X تومان — minor دلار سنت است؛ تبدیل با گرد شدن صحیح */
-function convertMinor(amountMinor, from, to, usdRateToman) {
-  from = from === 'IRT' ? 'IRT' : from;
-  to = to === 'IRT' ? 'IRT' : to;
-  if (from === to) return amountMinor;
-  if (usdRateToman == null || !(Number(usdRateToman) > 0)) return null;
-  const rate = Number(usdRateToman);
-  if (from === 'USD' && to === 'IRR') return Math.round((amountMinor / 100) * rate);
-  if (from === 'IRR' && to === 'USD') return Math.round((amountMinor * 100) / rate);
-  return null; // ارز ثالث بدون مسیر تبدیل
-}
+  /** Convert integer minor units. USD minor units are cents; IRT minor units are Tomans. */
+  function convertMinor(amountMinor, from, to, usdRateToman) {
+    const source = normalizeCurrencyCode(from);
+    const target = normalizeCurrencyCode(to);
+    if (source === target) return amountMinor;
+    if (usdRateToman == null || !(Number(usdRateToman) > 0)) return null;
+    const rate = Number(usdRateToman);
+    if (source === 'USD' && target === 'IRT') return Math.round((amountMinor / 100) * rate);
+    if (source === 'IRT' && target === 'USD') return Math.round((amountMinor * 100) / rate);
+    return null;
+  }
 
-/** معادل ارز پایه برای رکورد دارای amountMinor+currency */
-function toBaseMinor(amountMinor, currency, baseCurrency, usdRateToman) {
-  if (amountMinor == null) return null;
-  return convertMinor(amountMinor, currency, baseCurrency, usdRateToman);
-}
+  function toBaseMinor(amountMinor, currency, baseCurrency, usdRateToman) {
+    if (amountMinor == null) return null;
+    return convertMinor(amountMinor, currency, baseCurrency, usdRateToman);
+  }
 
-/** نرخ معتبر؟ (تثبیت قاعده ۹.۵) */
-function isUsableRate(rate) { return Number.isFinite(Number(rate)) && Number(rate) > 0; }
+  function isUsableRate(rate) {
+    return Number.isFinite(Number(rate)) && Number(rate) > 0;
+  }
 
-/** تبدیل کلیدی برای نمایش معادل ارزی در UI */
-function convertMoney(amountMinor, from, to, usdRateToman) {
-  const v = convertMinor(amountMinor, from, to, usdRateToman);
-  return v == null ? null : { amountMinor: v, currency: to };
-}
+  function convertMoney(amountMinor, from, to, usdRateToman) {
+    const target = normalizeCurrencyCode(to);
+    const value = convertMinor(amountMinor, from, target, usdRateToman);
+    return value == null ? null : { amountMinor: value, currency: target };
+  }
 
   HM.Domain = HM.Domain || {};
-  HM.Domain.Currency = HM.Domain.Currency || {};
-  HM.Domain.Currency = { USD_IRT_DIRECTION_NOTE, convertMinor, toBaseMinor, isUsableRate, convertMoney };
+  HM.Domain.Currency = { USD_IRT_DIRECTION_NOTE, normalizeCurrencyCode, convertMinor, toBaseMinor, isUsableRate, convertMoney };
   if (typeof module !== 'undefined' && module.exports) module.exports = HM.Domain.Currency;
 })(typeof window !== 'undefined' ? window : globalThis);
