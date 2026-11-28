@@ -94,7 +94,7 @@ async function getInitialAssessment() {
 
 async function saveInitialAssessment(patch) {
   const current = await getInitialAssessment();
-  const next = { ...current, ...patch, capturedAt: new Date().toISOString(), source: 'onboarding' };
+  const next = { ...current, ...patch, capturedAt: new Date().toISOString(), source: 'user_estimate' };
   await repos.metadata.set('initialAssessment', next);
   return next;
 }
