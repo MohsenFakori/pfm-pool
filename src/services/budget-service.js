@@ -45,7 +45,7 @@ async function setBudget({ periodKey, scope, categoryId = null, plannedAmountMin
     throw new ValidationError('کلید ماه نامعتبر است.', 'periodKey');
   }
   if (scope === 'category' && !categoryId) throw new ValidationError('دسته بودجه الزامی است.', 'categoryId');
-  validateAmount(plannedAmountMinor / 1, { label: 'مبلغ بودجه', currency: 'IRR' });
+  validateAmount(plannedAmountMinor / 1, { label: 'مبلغ بودجه', currency: 'IRT' });
   const existing = (await budgetsForMonth(periodKey))
     .find((b) => b.scope === scope && (b.categoryId || null) === (categoryId || null));
   const now = new Date().toISOString();
@@ -63,7 +63,7 @@ async function setBudget({ periodKey, scope, categoryId = null, plannedAmountMin
     scope,
     categoryId: categoryId || null,
     plannedAmountMinor,
-    currency: (await getProfile())?.baseCurrency || 'IRR',
+    currency: (await getProfile())?.baseCurrency || 'IRT',
     carryForwardAmountMinor,
     createdAt: now,
     updatedAt: now
@@ -102,7 +102,7 @@ async function proposeBudget(periodKey = currentMonthKey()) {
   const avg = monthlyAverages(transactions, { currentMonthKey: periodKey, maxMonths: 3 });
   const estimate = await getInitialAssessment();
   const cats = await listCategories({ type: 'expense', activeOnly: true });
-  const base = (await getProfile())?.baseCurrency || 'IRR';
+  const base = (await getProfile())?.baseCurrency || 'IRT';
 
   let incomeBase = null;
   if (avg.monthsCount > 0) incomeBase = avg.incomeAvg;
