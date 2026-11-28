@@ -63,3 +63,23 @@ test('API client: rejects external and protocol-relative paths', async () => {
   try { await api.get('//example.com'); } catch (error) { rejected += 1; }
   assertEqual(rejected, 2);
 });
+
+test('API client: absolute API origin derives the matching Sanctum CSRF URL', async () => {
+  const calls = [];
+  let cookie = '';
+  const api = createApiClient({
+    baseUrl: 'http://127.0.0.1:8000/api/v1',
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (url.endsWith('/sanctum/csrf-cookie')) {
+        cookie = 'XSRF-TOKEN=local-token';
+        return { ok: true, status: 204, text: async () => '' };
+      }
+      return { ok: true, status: 200, text: async () => JSON.stringify({ data: { ok: true } }) };
+    },
+    cookieReader: () => cookie
+  });
+  await api.post('/auth/login', { email: 'user@example.com', password: 'secret' });
+  assertEqual(calls[0].url, 'http://127.0.0.1:8000/sanctum/csrf-cookie');
+  assertEqual(calls[1].url, 'http://127.0.0.1:8000/api/v1/auth/login');
+});
