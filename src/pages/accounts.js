@@ -43,7 +43,7 @@ async function mount(root) {
 
   async function refresh() {
     const [accounts, rate] = await Promise.all([listAccounts({}), getCurrentRate()]);
-    const base = state.profile?.baseCurrency || 'IRR';
+    const base = state.profile?.baseCurrency || 'IRT';
     const total = await accountsTotalInBase(base, rate?.rate ?? null);
     const rows = await Promise.all(accounts.map(async (a) => ({
       account: a,
@@ -117,7 +117,7 @@ function accountCard(a, allocation, base, rate) {
         <div class="stat-icon ${a.currency === 'USD' ? 'info' : 'brand'}">${icon('landmark', 'icon-sm')}</div>
         <div class="flex flex-col">
           <span class="text-[14px/1.7] font-bold">${escapeHtml(a.name)}</span>
-          <span class="text-[10px/1.5] text-fg-muted">${a.currency === 'IRR' ? 'تومان' : 'دلار'} · ${a.isActive ? 'فعال' : 'غیرفعال'}</span>
+          <span class="text-[10px/1.5] text-fg-muted">${a.currency === 'IRT' ? 'تومان' : 'دلار'} · ${a.isActive ? 'فعال' : 'غیرفعال'}</span>
         </div>
       </div>
       ${allocatedBadge}
@@ -146,7 +146,7 @@ function accountCard(a, allocation, base, rate) {
 
 /* ---------- شیت افزودن/ویرایش حساب ---------- */
 function openAccountSheet(existing, onDone) {
-  const base = state.profile?.baseCurrency || 'IRR';
+  const base = state.profile?.baseCurrency || 'IRT';
   const html = `
   <div id="acc-sheet">
     ${textField({ id: 'ac-name', label: 'نام حساب', placeholder: 'مثلاً: بانک ملت — حساب اصلی', required: true, icon: 'landmark', value: existing?.name || '' })}
@@ -154,8 +154,8 @@ function openAccountSheet(existing, onDone) {
       ${selectField({
         id: 'ac-currency', label: 'ارز حساب', required: true,
         options: existing?.currency === 'USD'
-          ? [{ value: 'IRR', label: 'تومان' }, { value: 'USD', label: 'دلار (سابق)' }]
-          : [{ value: 'IRR', label: 'تومان' }],
+          ? [{ value: 'IRT', label: 'تومان' }, { value: 'USD', label: 'دلار (سابق)' }]
+          : [{ value: 'IRT', label: 'تومان' }],
         value: existing?.currency || base
       })}
     </div>
