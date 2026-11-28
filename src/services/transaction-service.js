@@ -56,6 +56,7 @@ async function createTransaction(input) {
 
   if (!TX_TYPES.includes(type)) throw new ValidationError('نوع تراکنش درآمد یا هزینه باشد.', 'type');
   if (!ENTRY_MODES.includes(entryMode)) throw new ValidationError('حالت ثبت نامعتبر است.', 'entryMode');
+  if (currency !== 'IRT') throw new ValidationError('تراکنش جدید فقط با تومان ثبت می‌شود.', 'currency');
   validateAmount(amountMinor / (currency === 'USD' ? 100 : 1), { label: 'مبلغ', currency });
   validateISODate(effectiveDate, { label: 'تاریخ' });
   if (categoryId == null) throw new ValidationError('دسته را انتخاب کنید.', 'categoryId');
