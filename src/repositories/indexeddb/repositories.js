@@ -7,6 +7,7 @@
   if (typeof require === 'function' && typeof window === 'undefined') {
     require('../../infrastructure/database.js');
     require('../../infrastructure/errors.js');
+    require('../../infrastructure/ids.js');
   }
   const { req } = HM.Infra.Database;
   const { NotFoundError } = HM.Infra.Errors;
@@ -16,14 +17,32 @@
 
 /** ریپازیتوری عمومی روی یک object store */
 class IndexedDbRepository {
-  constructor(db, store) {
+  constructor(db, store, syncType = null) {
     this.db = db;
     this.store = store;
+    this.syncType = syncType;
     this._name = null; // نام موجودیت برای پیام خطا
   }
 
+  async _syncContext() {
+    if (!this.syncType || !HM.Services?.Sync?.getSyncContext) return null;
+    return HM.Services.Sync.getSyncContext();
+  }
+
+  async _queue(t, context, record, operationType = 'upsert') {
+    if (!context || !this.syncType) return;
+    return HM.Services.Sync.queueInTransaction(t, context, this.syncType, record, operationType);
+  }
+
   async create(record) {
-    return this.db.transaction(this.store, 'readwrite', (t) => t.put(this.store, record)).then(() => record);
+    const context = await this._syncContext();
+    if (!context) return this.db.transaction(this.store, 'readwrite', (t) => t.put(this.store, record)).then(() => record);
+    const stores = [this.store, 'syncOutbox', 'syncStates'];
+    return this.db.transaction(stores, 'readwrite', async (t) => {
+      await t.put(this.store, record);
+      await this._queue(t, context, record, 'upsert');
+      return record;
+    });
   }
 
   async getById(id) {
@@ -42,22 +61,49 @@ class IndexedDbRepository {
   }
 
   async put(record) {
-    return this.db.transaction(this.store, 'readwrite', (t) => t.put(this.store, record)).then(() => record);
+    const context = await this._syncContext();
+    if (!context) return this.db.transaction(this.store, 'readwrite', (t) => t.put(this.store, record)).then(() => record);
+    return this.db.transaction([this.store, 'syncOutbox', 'syncStates'], 'readwrite', async (t) => {
+      await t.put(this.store, record);
+      await this._queue(t, context, record, 'upsert');
+      return record;
+    });
   }
 
   /** خواندن→تغییر→نوشتن در یک تراکنش اتمیک */
   async update(id, mutator) {
-    return this.db.transaction(this.store, 'readwrite', (t) =>
-      t.get(this.store, id).then((rec) => {
-        if (!rec) throw new NotFoundError(this._name || this.store, id);
-        const next = mutator(rec);
-        return t.put(this.store, next ?? rec).then(() => next ?? rec);
-      })
-    );
+    const context = await this._syncContext();
+    if (!context) {
+      return this.db.transaction(this.store, 'readwrite', (t) =>
+        t.get(this.store, id).then((rec) => {
+          if (!rec) throw new NotFoundError(this._name || this.store, id);
+          const next = mutator(rec);
+          return t.put(this.store, next ?? rec).then(() => next ?? rec);
+        })
+      );
+    }
+
+    return this.db.transaction([this.store, 'syncOutbox', 'syncStates'], 'readwrite', async (t) => {
+      const rec = await t.get(this.store, id);
+      if (!rec) throw new NotFoundError(this._name || this.store, id);
+      const next = mutator(rec) ?? rec;
+      await t.put(this.store, next);
+      await this._queue(t, context, next, 'upsert');
+      return next;
+    });
   }
 
   async remove(id) {
-    return this.db.transaction(this.store, 'readwrite', (t) => t.del(this.store, id));
+    const context = await this._syncContext();
+    if (!context) return this.db.transaction(this.store, 'readwrite', (t) => t.del(this.store, id));
+
+    return this.db.transaction([this.store, 'syncOutbox', 'syncStates'], 'readwrite', async (t) => {
+      const rec = await t.get(this.store, id);
+      if (!rec) return false;
+      await this._queue(t, context, rec, 'delete');
+      await t.del(this.store, id);
+      return true;
+    });
   }
 
   async findByIndex(indexName, key) {
