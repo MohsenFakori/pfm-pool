@@ -43,6 +43,13 @@ async function getProfile() {
   return list[0] || null;
 }
 
+/** Create a minimal profile so the app can start without a setup wizard. */
+async function ensureProfile() {
+  const existing = await getProfile();
+  if (existing) return existing;
+  return createProfile({ displayName: 'کاربر', baseCurrency: 'IRR' });
+}
+
 async function createProfile({ displayName, baseCurrency = 'IRR', calendarType = 'jalali', digitStyle = 'fa', onboardingStatus = 'profile-done' }) {
   const name = validateRequiredName(displayName, { label: 'نام نمایشی', field: 'displayName' });
   const currency = validateCurrency(baseCurrency);
@@ -107,6 +114,6 @@ function appVersion() { return APP_VERSION; }
 
   HM.Services = HM.Services || {};
   HM.Services.Profile = HM.Services.Profile || {};
-  HM.Services.Profile = { ensureSeeded, getProfile, createProfile, updateProfile, getInitialAssessment, saveInitialAssessment, getSettingsMeta, setLastBackupAt, appVersion };
+  HM.Services.Profile = { ensureSeeded, getProfile, ensureProfile, createProfile, updateProfile, getInitialAssessment, saveInitialAssessment, getSettingsMeta, setLastBackupAt, appVersion };
   if (typeof module !== 'undefined' && module.exports) module.exports = HM.Services.Profile;
 })(typeof window !== 'undefined' ? window : globalThis);
