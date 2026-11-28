@@ -25,12 +25,13 @@
 
   function createApiClient({
     baseUrl = '/api/v1',
-    csrfUrl = '/sanctum/csrf-cookie',
+    csrfUrl = null,
     fetchImpl = global.fetch?.bind(global),
     cookieReader = () => global.document?.cookie || ''
   } = {}) {
     if (typeof fetchImpl !== 'function') throw new Error('Fetch API در این محیط در دسترس نیست.');
     const apiBase = String(baseUrl).replace(/\/+$/, '');
+    const csrfEndpoint = csrfUrl || (/^https?:\/\//i.test(apiBase) ? new URL('/sanctum/csrf-cookie', apiBase).toString() : '/sanctum/csrf-cookie');
     let csrfPromise = null;
     let csrfReady = false;
 
@@ -39,7 +40,7 @@
       if (csrfReady && existing) return existing;
       if (!csrfPromise) {
         csrfPromise = (async () => {
-          const response = await fetchImpl(csrfUrl, {
+          const response = await fetchImpl(csrfEndpoint, {
             method: 'GET',
             credentials: 'include',
             headers: { Accept: 'application/json' }

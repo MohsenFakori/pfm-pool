@@ -119,3 +119,17 @@
 | FIN-005 | انتقال تطبیقی Domain | انتقال منطق خالص به ماژول Financial در Laravel با حفظ رفتار baseline | تست تطبیقی کلاینت/سرور برای مجموعه fixtureهای مشترک پاس شود |
 
 ترتیب وابستگی: FIN-001 پیش از هر Financial API؛ FIN-002 و FIN-003 پیش از Sync؛ FIN-004 پیش از انتقال موتور به Backend. شرح اصول در `docs/FINANCIAL-ENGINE.md` است.
+
+
+## Backend Foundation — شروع اجرا
+
+| شناسه | کار | وضعیت | معیار پذیرش |
+|---|---|---|---|
+| BE-001 | اسکلت Laravel 13 و MySQL | پیاده‌سازی اولیه در شاخه backend | نصب Composer، اجرای migrate و health endpoint موفق |
+| BE-002 | احراز هویت Sanctum | پیاده‌سازی اولیه؛ CI در انتظار | ثبت‌نام، ورود، me، خروج، CSRF و session tests پاس شوند |
+| BE-003 | Profile و tenant ownership | Profile اولیه ساخته می‌شود؛ isolation کامل باز است | هر User دقیقاً یک Profile داشته باشد و هیچ query بدون scope مالکیت در domain service نماند |
+| BE-004 | بازیابی گذرواژه و مدیریت نشست/دستگاه | باز | reset امن، revoke session و فهرست دستگاه‌ها تست شوند |
+| BE-005 | ثبت‌نام تجاری/Entitlement | باز | ثبت‌نام به‌تنهایی دسترسی مالی ایجاد نکند |
+| BE-006 | Financial schema و Sync API | باز | قرارداد source facts، idempotency و conflict resolution با تست Integration تأیید شود |
+| BE-007 | تثبیت Composer dependencies | پس از اولین نصب محلی باید `backend/composer.lock` commit شود | CI از lockfile ثابت استفاده کند و `composer install` بدون update ناخواسته انجام شود |
+
