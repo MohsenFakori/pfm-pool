@@ -9,6 +9,13 @@ test('Money: جمع هم‌ارز', () => {
   assertEqual(a.add(b).amountMinor, 1250);
 });
 
+test('Money: legacy IRR is normalized to canonical IRT', () => {
+  const legacy = new Money(125000, 'IRR');
+  assertEqual(legacy.currency, 'IRT');
+  assertEqual(legacy.toJSON().currency, 'IRT');
+  assertEqual(majorToMinor(125000, 'IRR'), 125000);
+});
+
 test('Money: جمع دو ارز متمایز → خطا', () => {
   const a = new Money(1000, 'IRT');
   const b = new Money(5, 'USD');
