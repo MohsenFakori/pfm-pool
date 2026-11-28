@@ -181,3 +181,13 @@ ADRهای زیر تصمیم‌های قبلی متعارض را supersede می�
 - درخواست‌های تغییردهنده ابتدا CSRF cookie مربوط به Laravel Sanctum را دریافت و مقدار decode‌شده `XSRF-TOKEN` را در `X-XSRF-TOKEN` ارسال می‌کنند.
 - قالب خطای API به `ApiError` پایدار شامل status، code، details و requestId تبدیل می‌شود.
 - تا زمان آماده‌شدن Backend و Sync، این transport صرفاً آماده و تست‌شده است و جایگزین ذخیره‌سازی محلی نیست.
+
+
+## ADR-029: Laravel 13 به‌عنوان Backend انتشار نخست
+
+- وضعیت: پذیرفته‌شده.
+- Backend با Laravel 13 و PHP 8.3+ ساخته می‌شود؛ دلیل انتخاب، پشتیبانی فعال و سازگاری با PHP محیط توسعه است.
+- MySQL مرجع داده است؛ SQLite فقط برای تست‌های خودکار مجاز است.
+- Sanctum برای first-party SPA از session cookie، CSRF و `auth:sanctum` استفاده می‌کند؛ Bearer token در LocalStorage استفاده نمی‌شود.
+- Backend در پوشه مستقل `backend/` قرار دارد تا build فعلی Vanilla JS و Tailwind دست‌نخورده بماند.
+- فعلاً auth و profile ساخته می‌شوند؛ جداول مالی و Sync پس از تثبیت قرارداد هویت و tenant پیاده‌سازی خواهند شد.
