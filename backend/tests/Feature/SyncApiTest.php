@@ -209,6 +209,12 @@ class SyncApiTest extends TestCase
 
         $this->actingAs($owner)->deleteJson("/api/v1/devices/{$deviceId}")->assertOk();
 
+        $this->actingAs($owner)->postJson('/api/v1/devices/register', [
+            'device_id' => $deviceId,
+            'name' => 'Try to re-enable',
+            'platform' => 'web',
+        ])->assertForbidden();
+
         $this->actingAs($owner)->postJson('/api/v1/sync/push', [
             'device_id' => $deviceId,
             'operations' => [$this->operation('acc_private_02', (string) Str::uuid(), 0, [
