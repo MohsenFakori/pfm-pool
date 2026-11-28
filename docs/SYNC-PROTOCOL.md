@@ -1,10 +1,10 @@
 # پروتکل همگام‌سازی — SYNC PROTOCOL
 
 نسخه سند: 1.0  
-وضعیت: پیشنهاد معماری برای مبنای پیاده‌سازی  
+وضعیت: پیاده‌سازی اولیه Backend در جریان؛ Outbox کلاینت هنوز پیاده‌سازی نشده  
 مرجع API: `API-CONTRACT.md`
 
-> این پروتکل هنوز پیاده‌سازی نشده است. هدف آن جلوگیری از گم‌شدن تغییرات، دوباره‌اعمال‌شدن اثرهای مالی و بازنویسی خاموش داده هنگام کار چنددستگاهی است.
+> قرارداد زیر مرجع Sync است. جداول و API اولیه Push/Pull/Conflict در Backend ساخته شده‌اند؛ اتصال Outbox در کلاینت و آزمون دو دستگاه هنوز باقی است.
 
 ## 1. واژگان
 
@@ -35,7 +35,7 @@
   "operation_id": "uuid",
   "device_id": "uuid",
   "aggregate_type": "transaction",
-  "aggregate_id": "uuid",
+  "aggregate_id": "acc_0j2k4m8x9p...",
   "operation_type": "upsert",
   "base_version": 3,
   "schema_version": 1,
@@ -50,6 +50,7 @@
 ```
 
 - `operation_id` هنگام ساخت عملیات ایجاد می‌شود و در تمام retryها ثابت می‌ماند.
+- `aggregate_id` همان شناسه پایدار فعلی رکورد در IndexedDB است (رشته prefixed ULID-like تا ۶۴ کاراکتر)، نه UUID؛ این انتخاب مانع شکستن تمام ارجاع‌های داخلی فعلی می‌شود. `operation_id` و `device_id` همچنان UUID هستند.
 - `device_id` از ثبت دستگاه احراز‌شده به دست می‌آید؛ device_id ناشناخته/ابطال‌شده رد می‌شود.
 - `base_version` نسخه سروری است که کلاینت هنگام شروع ویرایش دیده است؛ برای رکورد جدید مقدار 0 است.
 - `client_created_at` صرفاً برای تشخیص/نمایش و عیب‌یابی است؛ ترتیب authoritative از آن استخراج نمی‌شود.
@@ -83,6 +84,8 @@ queued → syncing → synced
 - retry با exponential backoff و jitter؛ خطای دائمی validation خودکار retry نمی‌شود.
 
 ## 5. Push — ارسال عملیات
+
+نسخه Backend اولیه از aggregateهای `account`، `category`، `transaction`، `asset`، `liability`، `goal`، `goal_allocation` و `budget` پشتیبانی می‌کند. داده خام در جدول مالک‌محور `sync_records` به شکل JSON نگهداری می‌شود؛ این جدول لایه دریافت/نسخه‌بندی است و read modelهای مالی در فاز بعدی از آن جدا خواهند شد.
 
 درخواست:
 ```json
@@ -231,7 +234,16 @@ queued → syncing → synced
 9. full resync با Outbox pending داده تأییدنشده را حذف نمی‌کند.
 10. تغییر ruleset، داده‌های خام را تغییر نمی‌دهد و نسخه گزارش را مشخص می‌کند.
 
-## 13. معیار اتمام پیاده‌سازی
+## 13. وضعیت پیاده‌سازی اولیه Backend
+
+- ثبت دستگاه و لغو دستگاه پیاده‌سازی شده است.
+- Push با idempotency، نسخه‌بندی، tombstone و conflict detection پیاده‌سازی شده است.
+- Pull با sequence و cursor رمزنگاری‌شده و scope شده به کاربر پیاده‌سازی شده است.
+- حل تعارض با انتخاب نسخه سرور یا ارسال مجدد نسخه محلی با operation جدید پیاده‌سازی شده است.
+- Outbox محلی، ثبت اتمیک operation کنار تغییر رکورد، Sync خودکار و UI تعارض هنوز پیاده‌سازی نشده‌اند.
+- payload در Backend فعلاً با قواعد ساختاری عمومی بررسی می‌شود؛ allowlist دقیق هر aggregate و اعمال side effectهای مالی سروری هنوز لازم است.
+
+## 14. معیار اتمام پیاده‌سازی
 
 - آزمون‌های integration برای تمام سناریوهای بخش 12 پاس باشند.
 - دو مرورگر مستقل با یک حساب همگرا شوند.
