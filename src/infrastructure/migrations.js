@@ -159,7 +159,7 @@ const MIGRATIONS = {
         cursor.continue();
       };
     }
-  }
+  },
   /** v5: durable per-user Sync Outbox, server versions and conflict snapshots. */
   5(db) {
     for (const [name, def] of Object.entries(V5_STORE_DEFS)) ensureStore(db, name, def);
