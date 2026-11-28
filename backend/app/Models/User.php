@@ -25,6 +25,11 @@ class User extends Authenticatable implements MustVerifyEmailContract
         'remember_token',
     ];
 
+    public function profile(): HasOne
+    {
+        return $this->hasOne(Profile::class);
+    }
+
     protected function casts(): array
     {
         return [
