@@ -123,7 +123,7 @@ const MIGRATIONS = {
     const effects = tx.objectStore('accountEffects');
     if (effects.indexNames.contains('refId')) effects.deleteIndex('refId');
     effects.createIndex('refId', 'refId', { unique: true });
-  }
+  },
   /** v4: canonicalize Toman currency code from legacy IRR to IRT without changing amounts. */
   4(db, tx) {
     function normalizeLegacyCurrencyFields(value) {
