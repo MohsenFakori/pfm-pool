@@ -31,6 +31,7 @@
   } = {}) {
     if (typeof fetchImpl !== 'function') throw new Error('Fetch API در این محیط در دسترس نیست.');
     const apiBase = String(baseUrl).replace(/\/+$/, '');
+    const csrfEndpoint = csrfUrl || (/^https?:\/\//i.test(apiBase) ? new URL('/sanctum/csrf-cookie', apiBase).toString() : '/sanctum/csrf-cookie');
     let csrfPromise = null;
     let csrfReady = false;
 
