@@ -113,3 +113,8 @@ Backend، ثبت‌نام/ورود، فروش و اشتراک، پنل مدیر�
 - docs/SYNC-PROTOCOL.md — پروتکل Outbox، Push/Pull، تعارض و Tombstone.
 - docs/ROADMAP.md — ترتیب فازها و دروازه‌های انتشار.
 - docs/BACKLOG.md — کارهای اجرایی.
+
+
+## اتصال آزمایشی به Backend
+
+Backend در پوشه `backend/` قرار دارد. برای فعال‌کردن ورود/ثبت‌نام سروری، ابتدا طبق `backend/README.md` سرور Laravel را روی پورت ۸۰۰۰ اجرا کن؛ سپس در `src/app/runtime-config.js` مقدار `authMode` را از `local` به `server` تغییر بده. سرور فرانت‌اند با `npm start` روی پورت ۴۰۲۰ اجرا می‌شود و API به‌صورت خودکار شناسایی خواهد شد. تا زمان تکمیل Sync، داده‌های مالی همچنان در IndexedDB همین دستگاه می‌مانند و برنامه این محدودیت را به کاربر نشان می‌دهد.
