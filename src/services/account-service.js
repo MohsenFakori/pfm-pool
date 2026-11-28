@@ -28,71 +28,94 @@
  */
 async function applyAccountEffect({ accountId, refId, refType, deltaMinor, note = null }) {
   if (!Number.isSafeInteger(deltaMinor)) throw new ValidationError('اثر حسابی باید عدد صحیح باشد.', 'delta');
-  return repos.db.transaction(['accounts', 'accountEffects'], 'readwrite', (t) =>
-    t.byIndex('accountEffects', 'refId', refId).then(async (existing) => {
-      if (existing.length > 0) return existing[0]; // فرمان تکراری → بدون اثر
-      const acc = await t.get('accounts', accountId);
-      if (!acc) throw new NotFoundError('accounts', accountId);
-      if (!acc.isActive) throw new DomainConflictError('حساب غیرفعال است؛ اثر مالی روی آن اعمال نمی‌شود.');
-      if (acc.currentBalanceMinor == null) {
-        throw new DomainConflictError('موجودی این حساب ثبت نشده است؛ اول موجودی را مشخص کنید.');
-      }
-      const newBalance = acc.currentBalanceMinor + deltaMinor;
-      const now = new Date().toISOString();
-      acc.currentBalanceMinor = newBalance;
-      acc.updatedAt = now;
-      const effect = {
-        id: newId('ae'),
-        accountId,
-        refId,
-        refType,
-        deltaMinor,
-        currency: acc.currency,
-        reversalOf: null,
-        appliedAt: now,
-        reversedAt: null,
-        note
-      };
-      await t.put('accounts', acc);
-      await t.put('accountEffects', effect);
-      return effect;
-    })
-  );
+  const syncContext = await HM.Services.Sync?.getSyncContext();
+  const stores = syncContext
+    ? ['accounts', 'accountEffects', 'syncOutbox', 'syncStates']
+    : ['accounts', 'accountEffects'];
+
+  const result = await repos.db.transaction(stores, 'readwrite', async (t) => {
+    const existing = await t.byIndex('accountEffects', 'refId', refId);
+    if (existing.length > 0) return existing[0]; // فرمان تکراری → بدون اثر
+    const acc = await t.get('accounts', accountId);
+    if (!acc) throw new NotFoundError('accounts', accountId);
+    if (!acc.isActive) throw new DomainConflictError('حساب غیرفعال است؛ اثر مالی روی آن اعمال نمی‌شود.');
+    if (acc.currentBalanceMinor == null) {
+      throw new DomainConflictError('موجودی این حساب ثبت نشده است؛ اول موجودی را مشخص کنید.');
+    }
+    const newBalance = acc.currentBalanceMinor + deltaMinor;
+    const now = new Date().toISOString();
+    acc.currentBalanceMinor = newBalance;
+    acc.updatedAt = now;
+    const effect = {
+      id: newId('ae'),
+      accountId,
+      refId,
+      refType,
+      deltaMinor,
+      currency: acc.currency,
+      reversalOf: null,
+      appliedAt: now,
+      reversedAt: null,
+      note
+    };
+    await t.put('accounts', acc);
+    await t.put('accountEffects', effect);
+    if (syncContext) {
+      await HM.Services.Sync.queueInTransaction(t, syncContext, 'account', acc, 'upsert');
+      await HM.Services.Sync.queueInTransaction(t, syncContext, 'account_effect', effect, 'upsert');
+    }
+    return effect;
+  });
+
+  if (syncContext) HM.Services.Sync.schedule();
+  return result;
 }
 
 /** اثر معکوس (اصلاح) — ref معکوس با refId جدید ثبت و اثر اصلی مهر «reversed» می‌خورد */
 async function reverseAccountEffect(refId, { note = null } = {}) {
-  return repos.db.transaction(['accounts', 'accountEffects'], 'readwrite', (t) =>
-    t.byIndex('accountEffects', 'refId', refId).then(async (effects) => {
-      const effect = effects[0];
-      if (!effect) return null; // چیزی برای برگرداندن نبود
-      if (effect.reversedAt) return null; // قبلاً معکوس شده
-      const acc = await t.get('accounts', effect.accountId);
-      if (!acc) return null;
-      const now = new Date().toISOString();
-      if (acc.currentBalanceMinor != null) {
-        acc.currentBalanceMinor += -effect.deltaMinor;
-        acc.updatedAt = now;
-        await t.put('accounts', acc);
-      }
-      effect.reversedAt = now;
-      await t.put('accountEffects', effect);
-      const reversal = {
-        id: newId('ae'),
-        accountId: effect.accountId,
-        refId: `${refId}:reverse`,
-        refType: 'correction',
-        deltaMinor: -effect.deltaMinor,
-        currency: effect.currency,
-        reversalOf: effect.id,
-        appliedAt: now,
-        reversedAt: null,
-        note: note || `اصلاح معکوس ${refId}`
-      };
-      await t.put('accountEffects', reversal);
-      return reversal;
-    })
-  );
+  const syncContext = await HM.Services.Sync?.getSyncContext();
+  const stores = syncContext
+    ? ['accounts', 'accountEffects', 'syncOutbox', 'syncStates']
+    : ['accounts', 'accountEffects'];
+
+  const result = await repos.db.transaction(stores, 'readwrite', async (t) => {
+    const effects = await t.byIndex('accountEffects', 'refId', refId);
+    const effect = effects[0];
+    if (!effect) return null; // چیزی برای برگرداندن نبود
+    if (effect.reversedAt) return null; // قبلاً معکوس شده
+    const acc = await t.get('accounts', effect.accountId);
+    if (!acc) return null;
+    const now = new Date().toISOString();
+    if (acc.currentBalanceMinor != null) {
+      acc.currentBalanceMinor += -effect.deltaMinor;
+      acc.updatedAt = now;
+      await t.put('accounts', acc);
+    }
+    effect.reversedAt = now;
+    await t.put('accountEffects', effect);
+    const reversal = {
+      id: newId('ae'),
+      accountId: effect.accountId,
+      refId: `${refId}:reverse`,
+      refType: 'correction',
+      deltaMinor: -effect.deltaMinor,
+      currency: effect.currency,
+      reversalOf: effect.id,
+      appliedAt: now,
+      reversedAt: null,
+      note: note || `اصلاح معکوس ${refId}`
+    };
+    await t.put('accountEffects', reversal);
+    if (syncContext) {
+      await HM.Services.Sync.queueInTransaction(t, syncContext, 'account', acc, 'upsert');
+      await HM.Services.Sync.queueInTransaction(t, syncContext, 'account_effect', effect, 'upsert');
+      await HM.Services.Sync.queueInTransaction(t, syncContext, 'account_effect', reversal, 'upsert');
+    }
+    return reversal;
+  });
+
+  if (syncContext && result) HM.Services.Sync.schedule();
+  return result;
 }
 
 async function effectsForAccount(accountId) {
