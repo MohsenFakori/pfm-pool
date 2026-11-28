@@ -32,7 +32,9 @@ final class SyncService
 
     private const PROTECTED_FIELDS = [
         'user_id',
+        'userId',
         'owner_id',
+        'ownerId',
         'version',
         'server_version',
         'serverVersion',
@@ -281,6 +283,9 @@ final class SyncService
                 $record->version = $currentVersion + 1;
                 $record->schema_version = $data['schema_version'];
                 if ($data['operation_type'] === 'delete') {
+                    if (! $record->exists) {
+                        $record->payload = [];
+                    }
                     $record->deleted_at = $now;
                     $changeType = 'delete';
                 } else {
@@ -409,7 +414,7 @@ final class SyncService
                 }
 
                 if (in_array((string) $key, ['currency', 'baseCurrency', 'quoteCurrency'], true)
-                    && ! in_array($item, ['IRT', 'USD'], true)) {
+                    && $item !== null && ! in_array($item, ['IRT', 'USD'], true)) {
                     throw ValidationException::withMessages(["{$path}.{$key}" => 'کد ارز پشتیبانی نمی‌شود.']);
                 }
 
