@@ -28,5 +28,7 @@ jobs:
           coverage: none
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare empty test environment file
+        run: touch .env
       - name: Run Laravel tests
         run: composer test
