@@ -209,3 +209,13 @@ ADRهای زیر تصمیم‌های قبلی متعارض را supersede می�
 - برای جلوگیری از مهاجرت پرریسک تمام کلیدها و foreign referenceهای IndexedDB، `aggregate_id` در Sync رشته پایدار تا ۶۴ کاراکتر می‌ماند؛ `operation_id` و `device_id` UUID هستند.
 - Backend مالکیت aggregate را با کلید مرکب `user_id + aggregate_type + aggregate_id` اعمال می‌کند.
 - Payloadهای Sync در مرحله اول در `sync_records` به‌صورت JSON نسخه‌دار نگهداری می‌شوند؛ projectionهای relational و قواعد مالی server-side مرحله بعد هستند.
+
+
+## ADR-032: Sync server transport v1 با aggregate JSON records
+
+- وضعیت: پذیرفته‌شده برای فاز نخست؛ نیازمند تکمیل قبل از انتشار عمومی.
+- Backend برای نسخه‌گذاری و انتقال، آخرین payload خام هر aggregate را در `sync_records` نگه می‌دارد و تغییرات را در `sync_changes` append-only ثبت می‌کند.
+- idempotency با unique key `user_id + operation_id` در `sync_operations` اعمال می‌شود.
+- Conflict شامل snapshot سرور و payload محلی است؛ انتخاب client با operation جدید و base_version جاری سرور اعمال می‌شود.
+- این ذخیره‌سازی JSON جایگزین نهایی جداول relational مالی نیست؛ query/reportهای مالی باید در لایه Domain/Read Model جدا ساخته شوند.
+- تا تکمیل allowlist فیلدهای هر aggregate، server-side domain validation و Outbox کلاینت، این endpointها قابلیت beta داخلی محسوب می‌شوند.
